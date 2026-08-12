@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 8 · 20 Aplicaciones Vue 3 para construir tu portafolio</title>
+<style>
+  /* ==================================================================
+     SISTEMA VISUAL
+     Cada NIVEL tiene su propio color. Ese color pinta la banda del
+     título, el riel de los pasos y la píldora del menú fijo, para que
+     el alumno siempre sepa en qué tramo de la ruta está parado.
+     ================================================================== */
+  :root{
+    --bg:#eaeef3;
+    --surface:#ffffff;
+    --surface-2:#f5f8fa;
+    --ink:#151c23;
+    --ink-soft:#5a6673;
+    --line:#dce3ea;
+    --brand:#42b883;
+    --brand-dark:#2f8f66;
+    --accent:#34495e;
+    --warn:#e8a33d;
+    --danger:#c0392b;
+    --info:#3b7dd8;
+    --code-bg:#1b212c;
+    --code-ink:#e6edf3;
+    --radius:14px;
+    --barra-alto:52px;
+    --sombra:0 1px 2px rgba(20,30,40,.05), 0 8px 24px rgba(20,30,40,.07);
+
+    --acento:#34495e;
+    --acento-suave:#eef2f6;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;
+    padding-top:var(--barra-alto);
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:2rem 1.5rem 6rem;}
+  code{
+    background:#e6ecf2;color:#1f3244;
+    padding:.12em .38em;border-radius:5px;
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.88em;
+  }
+  pre{
+    background:var(--code-bg);color:var(--code-ink);
+    padding:1rem 1.1rem;border-radius:10px;overflow-x:auto;
+    font-family:"SF Mono",Menlo,Consolas,monospace;
+    font-size:.83rem;line-height:1.6;margin:.9rem 0;
+  }
+  pre code{background:none;color:inherit;padding:0;font-size:inherit;}
+
+  /* ------------------------------------------------------------------
+     BARRA FIJA
+     ------------------------------------------------------------------ */
+  .barra-fija{
+    position:fixed;top:0;left:0;right:0;z-index:60;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:saturate(180%) blur(12px);
+    -webkit-backdrop-filter:saturate(180%) blur(12px);
+    border-bottom:1px solid var(--line);
+    box-shadow:0 1px 12px rgba(20,30,40,.06);
+  }
+  .barra-progreso{height:3px;background:transparent;}
+  .barra-progreso i{display:block;height:100%;width:0;background:linear-gradient(90deg,#42b883,#3b7dd8,#e8a33d,#9b59b6);transition:width .1s linear;}
+  .barra-cuerpo{
+    max-width:1000px;margin:0 auto;
+    height:calc(var(--barra-alto) - 3px);
+    display:flex;align-items:center;gap:.75rem;padding:0 1.5rem;
+  }
+  .barra-marca{
+    font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:#fff;background:var(--accent);padding:.25rem .55rem;border-radius:5px;
+    white-space:nowrap;flex-shrink:0;
+  }
+  .barra-actual{
+    font-size:.85rem;font-weight:700;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    flex:1;min-width:0;
+  }
+  .barra-saltos{display:flex;gap:.3rem;flex-shrink:0;}
+  .barra-saltos a{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:30px;height:30px;padding:0 .5rem;
+    border-radius:8px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--ink-soft);
+    font-size:.78rem;font-weight:700;text-decoration:none;
+    transition:all .15s ease;
+  }
+  .barra-saltos a:hover{border-color:var(--acento);color:var(--acento);}
+  .barra-saltos a.activo{
+    background:var(--acento-pill,#34495e);border-color:var(--acento-pill,#34495e);
+    color:#fff;box-shadow:0 2px 8px rgba(20,30,40,.18);
+  }
+  @media (max-width:760px){
+    .barra-actual{display:none;}
+    .barra-saltos{flex:1;justify-content:flex-end;}
+  }
+
+  /* ------------------------------------------------------------------
+     HERO
+     ------------------------------------------------------------------ */
+  header.hero{
+    background:
+      radial-gradient(1200px 400px at 15% -10%, rgba(66,184,131,.28), transparent 60%),
+      linear-gradient(135deg,#22313f,#141d26);
+    color:#fff;padding:3.25rem 1.5rem;
+  }
+  header.hero .wrap{padding:0;max-width:1000px;}
+  header.hero h1{margin:0 0 .75rem;font-size:2.15rem;line-height:1.15;letter-spacing:-.02em;}
+  header.hero p{margin:0 0 .75rem;color:#c4d1dc;max-width:72ch;}
+  header.hero p:last-child{margin-bottom:0;}
+  header.hero strong{color:#fff;}
+  header.hero code{background:rgba(255,255,255,.12);color:#d7f0e4;}
+  .badge{
+    display:inline-block;background:var(--brand);color:#0b2418;
+    font-weight:800;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+    padding:.3rem .8rem;border-radius:999px;margin-bottom:1.1rem;
+  }
+  .hero-datos{
+    display:flex;flex-wrap:wrap;gap:1.5rem;margin-top:1.6rem;
+    padding-top:1.4rem;border-top:1px solid rgba(255,255,255,.14);
+  }
+  .hero-dato b{display:block;font-size:1.5rem;line-height:1.2;color:#fff;}
+  .hero-dato span{font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:#8fa3b4;}
+
+  /* ------------------------------------------------------------------
+     BLOQUES GENERALES
+     ------------------------------------------------------------------ */
+  .panel{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:1.6rem 1.7rem;
+    box-shadow:var(--sombra);margin:2.2rem 0;
+  }
+  .panel h2{margin:0 0 .9rem;font-size:1.25rem;letter-spacing:-.01em;}
+  .panel h3{margin:1.4rem 0 .5rem;font-size:.98rem;color:var(--accent);}
+  .panel ul,.panel ol{margin:.5rem 0;padding-left:1.25rem;}
+  .panel li{margin:.35rem 0;}
+
+  .nota{
+    border-left:3px solid var(--info);
+    background:#f2f7fd;border-radius:0 10px 10px 0;
+    padding:.85rem 1.1rem;margin:1rem 0;font-size:.92rem;
+  }
+  .nota.alerta{border-left-color:var(--warn);background:#fdf8ef;}
+  .nota.freno{border-left-color:var(--danger);background:#fdf1f0;}
+  .nota strong{color:var(--accent);}
+
+  /* ------------------------------------------------------------------
+     ÍNDICE POR NIVELES
+     ------------------------------------------------------------------ */
+  .nivel-bloque{margin:2rem 0;}
+  .nivel-cabecera{
+    display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;
+    padding:.7rem 0 .8rem;border-bottom:2px solid var(--acento);
+    margin-bottom:1rem;
+  }
+  .nivel-cabecera .num{
+    font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    color:#fff;background:var(--acento);padding:.25rem .6rem;border-radius:5px;
+  }
+  .nivel-cabecera h2{margin:0;font-size:1.3rem;letter-spacing:-.01em;}
+  .nivel-cabecera .meta{font-size:.83rem;color:var(--ink-soft);margin-left:auto;}
+
+  .indice{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.8rem;}
+  .indice a{
+    display:block;background:var(--surface);border:1px solid var(--line);
+    border-left:4px solid var(--acento);
+    border-radius:10px;padding:.8rem .9rem;text-decoration:none;color:var(--ink);
+    transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .indice a:hover{transform:translateY(-2px);box-shadow:var(--sombra);}
+  .indice a b{display:block;font-size:.72rem;color:var(--acento);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.2rem;}
+  .indice a span{font-size:.93rem;font-weight:600;line-height:1.35;display:block;}
+  .indice a i{display:block;font-style:normal;font-size:.78rem;color:var(--ink-soft);margin-top:.3rem;}
+
+  /* ------------------------------------------------------------------
+     TARJETA DE APLICACIÓN
+     ------------------------------------------------------------------ */
+  .app{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--sombra);
+    margin:2.2rem 0;overflow:hidden;scroll-margin-top:calc(var(--barra-alto) + 12px);
+  }
+  .app-cabecera{
+    background:var(--acento);color:#fff;
+    padding:1.3rem 1.7rem;display:flex;align-items:center;gap:1.1rem;
+  }
+  .app-cabecera .numero{
+    flex-shrink:0;width:52px;height:52px;border-radius:12px;
+    background:rgba(255,255,255,.16);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.4rem;font-weight:800;letter-spacing:-.02em;
+  }
+  .app-cabecera h2{margin:0 0 .2rem;font-size:1.28rem;letter-spacing:-.01em;line-height:1.2;}
+  .app-cabecera p{margin:0;font-size:.82rem;color:rgba(255,255,255,.78);}
+
+  .app-cuerpo{padding:1.5rem 1.7rem 1.8rem;}
+  .app-cuerpo h3{
+    margin:1.6rem 0 .55rem;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--acento);display:flex;align-items:center;gap:.5rem;
+  }
+  .app-cuerpo h3::before{content:"";width:16px;height:2px;background:var(--acento);border-radius:2px;}
+  .app-cuerpo h3:first-child{margin-top:0;}
+  .app-cuerpo p{margin:.5rem 0;}
+  .app-cuerpo ol,.app-cuerpo ul{margin:.5rem 0;padding-left:1.3rem;}
+  .app-cuerpo li{margin:.4rem 0;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0;}
+  .chip{
+    font-size:.75rem;font-weight:700;
+    background:var(--acento-suave);color:var(--acento);
+    border:1px solid color-mix(in srgb, var(--acento) 22%, transparent);
+    padding:.24rem .6rem;border-radius:999px;
+  }
+
+  .idea{
+    background:var(--surface-2);border:1px dashed var(--line);
+    border-radius:10px;padding:.9rem 1.1rem;font-size:.95rem;
+  }
+
+  .criterios{list-style:none;padding-left:0;margin:.6rem 0;}
+  .criterios li{
+    display:flex;gap:.6rem;align-items:flex-start;
+    padding:.45rem .7rem;border:1px solid var(--line);border-radius:9px;
+    background:var(--surface-2);margin:.35rem 0;font-size:.93rem;
+  }
+  .criterios input[type=checkbox]{
+    margin-top:.28rem;flex-shrink:0;width:16px;height:16px;
+    accent-color:var(--acento);cursor:pointer;
+  }
+  .criterios li.ok{background:#f0faf5;border-color:#bfe6d3;}
+  .criterios li.ok span{text-decoration:line-through;color:var(--ink-soft);}
+
+  .variantes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.6rem;margin:.6rem 0;}
+  .variante{
+    background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+    padding:.7rem .85rem;font-size:.88rem;
+  }
+  .variante b{display:block;color:var(--acento);font-size:.82rem;margin-bottom:.2rem;}
+
+  .reto{
+    border-left:3px solid var(--warn);background:#fdf8ef;
+    border-radius:0 10px 10px 0;padding:.85rem 1.1rem;margin:1.1rem 0 0;font-size:.93rem;
+  }
+  .reto b{color:#a5701f;}
+
+  /* Bloque de evidencia para el portafolio */
+  .portafolio{
+    border-left:3px solid var(--acento);
+    background:var(--acento-suave);
+    border-radius:0 10px 10px 0;
+    padding:.9rem 1.1rem;margin:.6rem 0 0;font-size:.93rem;
+  }
+  .portafolio p{margin:.3rem 0;}
+  .portafolio > p > b{color:var(--acento);}
+  .portafolio .pitch{
+    border-top:1px dashed color-mix(in srgb, var(--acento) 32%, transparent);
+    padding-top:.55rem;margin-top:.6rem;
+    font-style:italic;color:var(--ink-soft);
+  }
+  .portafolio .pitch b{font-style:normal;color:var(--acento);}
+
+  footer.pie{
+    text-align:center;color:var(--ink-soft);font-size:.85rem;
+    padding:2rem 1.5rem 3rem;border-top:1px solid var(--line);margin-top:3rem;
+  }
+  .reset-btn{
+    background:none;border:1px solid var(--line);border-radius:8px;
+    padding:.4rem .8rem;font-size:.8rem;color:var(--ink-soft);cursor:pointer;
+    font-family:inherit;
+  }
+  .reset-btn:hover{border-color:var(--danger);color:var(--danger);}
+
+  /* ---- Paletas por nivel ---- */
+  .n1{--acento:#42b883;--acento-suave:#eaf7f1;--acento-pill:#42b883;}
+  .n2{--acento:#3b7dd8;--acento-suave:#eaf1fc;--acento-pill:#3b7dd8;}
+  .n3{--acento:#d98a1f;--acento-suave:#fdf4e6;--acento-pill:#d98a1f;}
+  .n4{--acento:#8e56b8;--acento-suave:#f4edfa;--acento-pill:#8e56b8;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">Módulo 8 · Vue 3 · Portafolio</span>
+    <h1>20 aplicaciones para construir tu portafolio y demostrar de lo que eres capaz</h1>
+    <p>Esto no es una lista de ejercicios para entregar y olvidar. Cada una de estas veinte aplicaciones es una <strong>pieza de evidencia</strong>: algo que vas a construir, desplegar y dejar publicado con tu nombre encima. Cuando alguien te pregunte «¿y tú qué sabes hacer?», no vas a responder con adjetivos. Vas a mandar un enlace.</p>
+    <p>Un currículum dice que sabes Vue. Un portafolio con veinte aplicaciones funcionando <strong>lo demuestra</strong>. Y demuestra algo que ningún certificado alcanza a decir: que sabes terminar. Que tomas un problema, lo resuelves, lo pruebas y lo dejas andando en internet. Eso es lo que separa a quien estudió front-end de quien puede trabajar en front-end.</p>
+    <p>Por eso el documento no te entrega código para copiar: te entrega <strong>problemas</strong>. Cada ficha trae el objetivo técnico, los requisitos, los criterios de aceptación, qué demuestra esa app ante quien te va a contratar y variantes para que la temática sea tuya. Dos personas pueden construir la misma app número 7 y que se vean completamente distintas. Eso está bien. Eso es exactamente lo que se busca: un portafolio donde se note que hay una persona decidiendo, no una plantilla.</p>
+    <p>La ruta arranca donde quedaste en el Módulo 6 (reactividad y Composition API) y termina donde termina el Módulo 7 (Vuex modular, testing con Vitest, E2E con Cypress y despliegue). <strong>No saltes niveles.</strong> Cada aplicación asume que la anterior ya la resolviste.</p>
+    <div class="hero-datos">
+      <div class="hero-dato"><b>20</b><span>piezas de portafolio</span></div>
+      <div class="hero-dato"><b>4</b><span>niveles de capacidad</span></div>
+      <div class="hero-dato"><b>Vue 3</b><span>Composition API</span></div>
+      <div class="hero-dato"><b>1</b><span>enlace público final</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============================================================ -->
+  <section class="panel" id="como-usar">
+    <h2>Cómo se trabaja esta guía</h2>
+    <p>Antes de escribir la primera línea, entiende esto: el enunciado describe <strong>qué debe hacer</strong> la aplicación, nunca <strong>cómo</strong> lo escribes tú. Si el requisito dice «el total se actualiza solo», tú decides si eso es un <code>computed</code>, un <code>watch</code> o un getter de Vuex. Esa decisión es la clase. Y esa decisión es, además, lo que después vas a contar en una entrevista.</p>
+
+    <h3>El ciclo de cada aplicación</h3>
+    <ol>
+      <li><strong>Lee los criterios de aceptación primero.</strong> Son el contrato. Si al final los cumples todos, la app está lista, se vea como se vea.</li>
+      <li><strong>Elige tu variante.</strong> Cada ficha trae ideas de temática. Toma una o inventa la tuya, pero cámbiale el dominio: si a todos les sale igual, nadie aprendió a decidir <em>y ningún portafolio se distingue del de al lado</em>.</li>
+      <li><strong>Dibuja el estado antes que la interfaz.</strong> ¿Qué variables reactivas necesitas? ¿Cuáles son derivadas de otras? Lo derivado nunca se guarda: se calcula.</li>
+      <li><strong>Construye la versión fea que funciona.</strong> Primero la lógica, después el CSS. Siempre.</li>
+      <li><strong>Commit al terminar cada requisito.</strong> Un commit por requisito cumplido, con mensaje que diga qué hace, no «cambios». Tu historial de commits también lo lee quien te contrata.</li>
+      <li><strong>Cierra la app como pieza de portafolio.</strong> Esto no es opcional y es el paso que casi todos se saltan. Está detallado aquí abajo.</li>
+    </ol>
+
+    <h3>La regla de cierre: ninguna app está terminada hasta que es evidencia</h3>
+    <p>Una aplicación que solo corre en tu computador con <code>npm run dev</code> no le sirve a nadie más que a ti. Para que cuente como pieza de portafolio, cada una de las veinte debe cumplir estos cinco puntos. Sin excepciones, desde la app 1.</p>
+    <ol>
+      <li><strong>Repositorio público en GitHub</strong>, con nombre que se entienda. Nada de <code>proyecto-final-2</code>.</li>
+      <li><strong>Desplegada y con enlace vivo</strong> (Vercel, Netlify o GitHub Pages). El enlace va en la descripción del repositorio, arriba a la derecha, donde se ve al primer vistazo.</li>
+      <li><strong>README con captura de pantalla</strong> encabezando el archivo. Antes de leer una línea, quien entra tiene que <em>ver</em> qué hiciste.</li>
+      <li><strong>Una sección «Decisiones técnicas»</strong> en ese README: dos o tres párrafos explicando por qué resolviste algo como lo resolviste, y qué harías distinto con más tiempo. Este párrafo vale más que doscientas líneas de código.</li>
+      <li><strong>Sin credenciales versionadas</strong> y sin errores en la consola del navegador. Un reclutador técnico abre la consola. Siempre.</li>
+    </ol>
+
+    <div class="nota">
+      <strong>Por qué insistimos tanto con el README.</strong> Quien revisa tu portafolio te dedica entre uno y tres minutos. En ese rato no lee tu código: mira la captura, prueba el enlace y hojea el README. Si esos tres elementos están bien, entonces sí abre el código. El README no es documentación: es la puerta. Una app excelente con un README vacío simplemente no se ve.
+    </div>
+
+    <h3>Requisitos de partida (los mismos para las 20)</h3>
+    <ul>
+      <li>Proyecto creado con <code>npm create vue@latest</code>, salvo que la ficha diga otra cosa.</li>
+      <li><code>&lt;script setup&gt;</code> y Composition API. Nada de Options API en este módulo.</li>
+      <li>Un repositorio por aplicación, o una carpeta por aplicación dentro de un repo del módulo. Tú eliges, pero sé consistente.</li>
+      <li>Un <code>README.md</code> por aplicación con: qué resuelve, captura, enlace vivo, cómo se levanta y decisiones técnicas.</li>
+    </ul>
+
+    <div class="nota">
+      <strong>Sobre la ayuda de la IA.</strong> Puedes usarla, pero con una regla: no pegas nada que no sepas explicar. Si te entrega un <code>watch</code> con <code>{ deep: true }</code> y no sabes por qué lleva ese objeto, no lo pegues todavía. Primero pregunta por qué. Nosotros dirigimos, la herramienta ejecuta. Y hay una razón práctica además de la pedagógica: en la entrevista te van a preguntar por tu propio código, y no vas a poder decir «no sé, salió así».
+    </div>
+
+    <div class="nota alerta">
+      <strong>Sobre el diseño.</strong> Ninguna de estas 20 aplicaciones se evalúa por lo bonita. Se evalúan por el estado, el flujo de datos y los estados de carga y error. Dicho eso: una app sin estado vacío ni mensaje de error <em>no está terminada</em>, y eso sí se evalúa. Y en un portafolio se nota al instante: una app que muestra «Cargando...» eternamente cuando falla la red le dice a quien la revisa que no pensaste en el usuario.
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="panel">
+    <h2>El mapa completo</h2>
+    <p>Los cuatro niveles no son «fácil, medio, difícil, muy difícil». Son cuatro habilidades distintas que se acumulan: primero reactividad, después arquitectura de componentes, después el mundo exterior (HTTP, rutas, sesión) y al final estado global, calidad y despliegue.</p>
+    <p>Cada nivel también cambia <strong>lo que tu portafolio comunica</strong>. Los primeros cinco proyectos dicen «entiendo el framework». Los del nivel 3 dicen «puedo integrarme con sistemas reales». Los del nivel 4 dicen «puedo trabajar en un equipo con código de producción». Ese salto es el que te contrata.</p>
+
+    <div class="nivel-bloque n1">
+      <div class="nivel-cabecera">
+        <span class="num">Nivel 1</span>
+        <h2>Reactividad y estado local</h2>
+        <span class="meta">Apps 1 – 5 · un solo componente</span>
+      </div>
+      <div class="indice">
+        <a href="#app1"><b>App 01</b><span>Contador de Hidratación</span><i>ref · eventos · computed</i></a>
+        <a href="#app2"><b>App 02</b><span>Lista del Almuerzo</span><i>v-for · v-model · arrays</i></a>
+        <a href="#app3"><b>App 03</b><span>Dividir la Cuenta</span><i>reactive · computed encadenado</i></a>
+        <a href="#app4"><b>App 04</b><span>Conversor de Unidades</span><i>watch · doble vía</i></a>
+        <a href="#app5"><b>App 05</b><span>Diario de Ánimo</span><i>localStorage · onMounted</i></a>
+      </div>
+    </div>
+
+    <div class="nivel-bloque n2">
+      <div class="nivel-cabecera">
+        <span class="num">Nivel 2</span>
+        <h2>Componentes, comunicación y ciclo de vida</h2>
+        <span class="meta">Apps 6 – 10 · varios componentes</span>
+      </div>
+      <div class="indice">
+        <a href="#app6"><b>App 06</b><span>Galería con Filtros</span><i>props · computed filtrado</i></a>
+        <a href="#app7"><b>App 07</b><span>Tablero Kanban</span><i>emits · arrays anidados</i></a>
+        <a href="#app8"><b>App 08</b><span>Quiz de Preguntas</span><i>emits · slots · progreso</i></a>
+        <a href="#app9"><b>App 09</b><span>Pomodoro</span><i>onMounted · onUnmounted</i></a>
+        <a href="#app10"><b>App 10</b><span>Formulario Multi-paso</span><i>v-model en componentes</i></a>
+      </div>
+    </div>
+
+    <div class="nivel-bloque n3">
+      <div class="nivel-cabecera">
+        <span class="num">Nivel 3</span>
+        <h2>El mundo exterior: HTTP, rutas y sesión</h2>
+        <span class="meta">Apps 11 – 15 · asincronía y navegación</span>
+      </div>
+      <div class="indice">
+        <a href="#app11"><b>App 11</b><span>Buscador Pokédex</span><i>fetch · loading · error</i></a>
+        <a href="#app12"><b>App 12</b><span>Cartelera de Cine</span><i>axios · debounce · paginación</i></a>
+        <a href="#app13"><b>App 13</b><span>Panel del Clima</span><i>composables reutilizables</i></a>
+        <a href="#app14"><b>App 14</b><span>Blog con Rutas</span><i>Vue Router · params · 404</i></a>
+        <a href="#app15"><b>App 15</b><span>CRUD con Login JWT</span><i>interceptores · guards</i></a>
+      </div>
+    </div>
+
+    <div class="nivel-bloque n4">
+      <div class="nivel-cabecera">
+        <span class="num">Nivel 4</span>
+        <h2>Estado global, calidad y despliegue</h2>
+        <span class="meta">Apps 16 – 20 · arquitectura real</span>
+      </div>
+      <div class="indice">
+        <a href="#app16"><b>App 16</b><span>Coffee Shop con Vuex</span><i>state · getters · actions</i></a>
+        <a href="#app17"><b>App 17</b><span>Pañol Modular</span><i>módulos namespaced · lazy</i></a>
+        <a href="#app18"><b>App 18</b><span>Gastos en Firestore</span><i>Firebase · auth · nube</i></a>
+        <a href="#app19"><b>App 19</b><span>App bajo Test</span><i>Vitest · dobles de prueba</i></a>
+        <a href="#app20"><b>App 20</b><span>Portafolio Integrador</span><i>Cypress E2E · deploy</i></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       NIVEL 1
+       ================================================================ -->
+
+  <!-- APP 01 -->
+  <article class="app n1" id="app1">
+    <div class="app-cabecera">
+      <div class="numero">01</div>
+      <div>
+        <h2>Contador de Hidratación</h2>
+        <p>Nivel 1 · Reactividad · ~1 sesión · un solo componente</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">ref()</span><span class="chip">@click</span><span class="chip">computed</span>
+        <span class="chip">v-if / v-else</span><span class="chip">:class dinámico</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Una persona debe tomar cierta cantidad de vasos de agua al día. La app cuenta cuántos lleva, muestra cuánto le falta y cambia de aspecto cuando alcanza la meta. Suena trivial y por eso mismo es la primera: aquí se entiende, de una vez y para siempre, la diferencia entre <strong>un dato que guardas</strong> y <strong>un dato que se calcula</strong>.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Un contador que parte en cero, con botones para sumar uno, restar uno y volver a cero.</li>
+        <li>El contador nunca puede quedar en negativo. El botón de restar se deshabilita en cero.</li>
+        <li>Una meta diaria configurable por el usuario (un <code>input type="number"</code>).</li>
+        <li>Un texto derivado que diga cuántos vasos faltan. Ese texto <strong>no se guarda en una variable propia</strong>: se calcula.</li>
+        <li>Una barra de progreso visual cuyo ancho sea el porcentaje cumplido.</li>
+        <li>Cuando se alcanza la meta, la interfaz cambia: mensaje de felicitación y otro color.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>No existe ninguna variable reactiva que contenga «vasos restantes» ni «porcentaje». Ambos son <code>computed</code>.</span></li>
+        <li><input type="checkbox"><span>Al bajar la meta por debajo de los vasos ya tomados, la app muestra la meta cumplida y no rompe la barra por sobre el 100%.</span></li>
+        <li><input type="checkbox"><span>El botón de restar aparece deshabilitado, no oculto, cuando el contador está en cero.</span></li>
+        <li><input type="checkbox"><span>Todo el estado vive en <code>&lt;script setup&gt;</code>; la plantilla no hace cálculos complejos en línea.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Gimnasio</b>Series completadas de un ejercicio, con meta semanal.</div>
+        <div class="variante"><b>Lectura</b>Páginas leídas hoy contra una meta mensual.</div>
+        <div class="variante"><b>Ahorro</b>Pesos guardados hacia una meta de compra.</div>
+        <div class="variante"><b>Cafetería</b>Cafés vendidos en el turno contra la cuota del día.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> es tu pieza de entrada. Nadie te contrata por un contador, seamos honestos. Pero un contador con los datos derivados bien resueltos, botones que se deshabilitan cuando corresponde y cero cálculos enredados en la plantilla dice, en treinta segundos de lectura, que entendiste cómo piensa Vue. Es la primera piedra y tiene que estar derecha.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «La construí para forzarme a separar el estado de los valores derivados: no guardo ningún dato que pueda calcular a partir de otro.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> agrega un historial de los últimos movimientos («+1 a las 14:32») usando un array reactivo, y un botón «deshacer» que revierta solo el último.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 02 -->
+  <article class="app n1" id="app2">
+    <div class="app-cabecera">
+      <div class="numero">02</div>
+      <div>
+        <h2>Lista del Almuerzo</h2>
+        <p>Nivel 1 · Listas y formularios · ~1 sesión</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">v-model</span><span class="chip">v-for con :key</span><span class="chip">arrays reactivos</span>
+        <span class="chip">.filter() / .splice()</span><span class="chip">validación de input</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Una lista de cosas por comprar con cantidad y precio estimado. Se agregan, se marcan como compradas, se eliminan. Aquí aparece por primera vez el patrón que vas a repetir toda tu carrera: <strong>un array de objetos que se pinta con <code>v-for</code> y se muta con funciones puras</strong>. Y aquí aparece el primer error clásico: usar el índice como <code>:key</code>.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Un formulario con nombre del producto, cantidad y precio unitario. Los tres se capturan con <code>v-model</code>.</li>
+        <li>Validación: no se agrega nada con nombre vacío ni con cantidad menor a uno. Muestra el mensaje de error en pantalla, no en <code>alert()</code>.</li>
+        <li>Cada ítem del array es un objeto con <code>id</code> único, no un string suelto.</li>
+        <li>Cada fila tiene un checkbox «comprado» y un botón para eliminar.</li>
+        <li>Un total general que suma cantidad por precio de todos los ítems, y un segundo total solo de lo que falta comprar.</li>
+        <li>Estado vacío: si la lista no tiene ítems, se muestra un mensaje amable, no una tabla en blanco.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>El <code>:key</code> del <code>v-for</code> es el <code>id</code> del objeto, nunca el índice. Debes poder explicar por qué.</span></li>
+        <li><input type="checkbox"><span>Después de agregar, el formulario se limpia solo y el foco vuelve al primer campo.</span></li>
+        <li><input type="checkbox"><span>Los ítems marcados como comprados se ven distintos (opacidad o tachado) sin desaparecer de la lista.</span></li>
+        <li><input type="checkbox"><span>Los dos totales se recalculan solos al marcar, agregar o eliminar. Son <code>computed</code>.</span></li>
+        <li><input type="checkbox"><span>Existe estado vacío con un llamado a la acción.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Ferretería</b>Materiales de una obra con unidad de medida.</div>
+        <div class="variante"><b>Viaje</b>Equipaje por revisar antes de salir.</div>
+        <div class="variante"><b>Cumpleaños</b>Invitados con confirmación y acompañantes.</div>
+        <div class="variante"><b>Estudio</b>Temas por repasar antes de la prueba, con prioridad.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> listas dinámicas, identidad de elementos, validación de entrada y estado vacío. Es un CRUD en miniatura, y el CRUD es el patrón que se repite en absolutamente toda aplicación de negocio que vayas a tocar en tu vida laboral. Aquí se nota si sabes manejar colecciones o si solo sabes pintar cosas.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Uso el id del objeto como <code>key</code> y no el índice, porque con el índice Vue reutiliza el nodo equivocado al eliminar o reordenar y la interfaz se descuadra.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> agrega un filtro de tres estados (todos / pendientes / comprados) resuelto con un <code>computed</code> que dependa de una variable <code>filtroActivo</code>. Nada de duplicar el array.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 03 -->
+  <article class="app n1" id="app3">
+    <div class="app-cabecera">
+      <div class="numero">03</div>
+      <div>
+        <h2>Dividir la Cuenta</h2>
+        <p>Nivel 1 · Cálculo reactivo encadenado · ~1 sesión</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">reactive()</span><span class="chip">computed encadenado</span><span class="chip">.number en v-model</span>
+        <span class="chip">Intl.NumberFormat</span><span class="chip">ref vs reactive</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Salieron a comer varias personas y hay que repartir la cuenta: subtotal, propina en porcentaje, cantidad de comensales y un descuento opcional. Cada valor depende del anterior. Es tu primer <strong>encadenamiento de <code>computed</code></strong>: el total depende del subtotal más propina, el monto por persona depende del total. Si haces esto con variables sueltas y funciones que las actualizan a mano, vas a vivir persiguiendo bugs.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Todo el formulario vive en un solo objeto con <code>reactive()</code>: monto, propina, personas, descuento.</li>
+        <li>La propina se elige con botones rápidos (0%, 10%, 15%, 20%) <em>y</em> un campo libre. Ambos controlan el mismo dato.</li>
+        <li>Cadena de cálculo con al menos tres <code>computed</code>: monto con descuento → monto de propina → total → total por persona.</li>
+        <li>La cantidad de personas nunca baja de uno. Nada de divisiones por cero.</li>
+        <li>Los montos se muestran formateados como moneda chilena con <code>Intl.NumberFormat</code>, no con concatenación de strings.</li>
+        <li>Un desglose visible que muestre cada paso del cálculo, no solo el número final.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>Existen al menos tres <code>computed</code> donde uno consume el resultado de otro.</span></li>
+        <li><input type="checkbox"><span>Los <code>v-model</code> numéricos usan el modificador <code>.number</code>; la app no concatena «100» + «50» = «10050».</span></li>
+        <li><input type="checkbox"><span>Con el campo de monto vacío, la app muestra ceros y no <code>NaN</code>.</span></li>
+        <li><input type="checkbox"><span>Puedes explicar por qué usaste <code>reactive</code> para el formulario y no cuatro <code>ref</code> sueltos.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Crédito</b>Simulador de cuotas con tasa y seguro.</div>
+        <div class="variante"><b>Sueldo</b>Líquido a pagar con descuentos legales.</div>
+        <div class="variante"><b>Freelance</b>Cotización por horas con IVA y retención.</div>
+        <div class="variante"><b>Arriendo</b>Reparto de gastos comunes entre compañeros de depto.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> que puedes manejar cálculos con plata sin equivocarte. Suena menor hasta que trabajas: un total mal redondeado, una moneda mal formateada o un <code>NaN</code> apareciendo en pantalla son errores que llegan a producción y que el cliente ve antes que el equipo. Una calculadora impecable dice «este cabro cuida los detalles».</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Encadené <code>computed</code> en lugar de recalcular a mano en cada evento: cada valor tiene una sola fuente de verdad y es imposible que dos partes de la pantalla muestren totales distintos.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> permite que cada persona pague un porcentaje distinto (uno pide más, otro menos) y valida que la suma de porcentajes sea exactamente 100 antes de mostrar el resultado.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 04 -->
+  <article class="app n1" id="app4">
+    <div class="app-cabecera">
+      <div class="numero">04</div>
+      <div>
+        <h2>Conversor de Unidades</h2>
+        <p>Nivel 1 · watch y sincronización bidireccional · ~1 sesión</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">watch()</span><span class="chip">watch múltiple</span><span class="chip">v-model en select</span>
+        <span class="chip">computed vs watch</span><span class="chip">bucles reactivos</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Dos campos que se convierten entre sí: escribes en uno y el otro se actualiza, escribes en el otro y el primero se actualiza. Parece simple hasta que lo intentas y descubres el <strong>bucle infinito</strong>: A cambia a B, B cambia a A, A cambia a B. Esta app existe justamente para que choques con ese problema y aprendas cuándo <code>computed</code> no alcanza y <code>watch</code> es la herramienta correcta.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Dos campos numéricos y dos selectores de unidad (origen y destino).</li>
+        <li>Al menos dos familias de conversión: por ejemplo temperatura y moneda, o distancia y peso. Un selector cambia de familia.</li>
+        <li>Escribir en cualquiera de los dos campos actualiza el otro. Sin bucles, sin parpadeos.</li>
+        <li>Un botón que invierte origen y destino, y que también invierte los valores.</li>
+        <li>El resultado se redondea a dos decimales, pero el valor interno no se degrada por el redondeo.</li>
+        <li>Un historial de las últimas cinco conversiones realizadas.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>La app no entra en bucle infinito al escribir rápido en ambos campos. Explica cómo lo evitaste.</span></li>
+        <li><input type="checkbox"><span>Cambiar la unidad de destino recalcula el resultado sin tener que volver a escribir el monto.</span></li>
+        <li><input type="checkbox"><span>Usas <code>watch</code> con más de una fuente observada, o varios <code>watch</code> bien delimitados. No un <code>watch</code> gigante que observa todo.</span></li>
+        <li><input type="checkbox"><span>Puedes justificar en una frase por qué esta app usa <code>watch</code> y la número 3 usaba <code>computed</code>.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Cocina</b>Tazas, gramos y onzas para una receta.</div>
+        <div class="variante"><b>Construcción</b>Metros, pulgadas y pies para planos.</div>
+        <div class="variante"><b>Finanzas</b>CLP, UF, UTM y dólar con valores fijos por ahora.</div>
+        <div class="variante"><b>Datos</b>Bytes, KB, MB, GB para calcular espacio.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> que sabes cuándo <em>no</em> usar <code>computed</code>. Parece un detalle y no lo es: en una entrevista técnica de Vue, «¿cuál es la diferencia entre computed y watch?» es una de las tres preguntas más frecuentes que existen. Casi todos responden con la definición del manual. Tú vas a poder responder con un caso concreto que construiste y con el bucle infinito que tuviste que evitar.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Este caso es sincronización bidireccional, no derivación: por eso va con <code>watch</code> y con un control para que A actualizando B no dispare a B actualizando A.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> guarda la última familia y unidades usadas en <code>localStorage</code> con un <code>watch</code>, para que al recargar la app quede tal como la dejaste.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 05 -->
+  <article class="app n1" id="app5">
+    <div class="app-cabecera">
+      <div class="numero">05</div>
+      <div>
+        <h2>Diario de Ánimo</h2>
+        <p>Nivel 1 · Persistencia local y ciclo de vida · ~1 sesión</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">watch deep</span><span class="chip">localStorage</span><span class="chip">onMounted</span>
+        <span class="chip">JSON.parse / stringify</span><span class="chip">agrupación de datos</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Un registro diario: eliges cómo te sentiste hoy, escribes una nota corta y queda guardado. Al recargar la página <strong>todo sigue ahí</strong>. Esta es la app que cierra el Nivel 1 porque junta las tres piezas: estado reactivo, datos derivados y el ciclo de vida del componente. Y aquí aparece el primer bug de persistencia real: guardar bien pero leer mal cuando <code>localStorage</code> está vacío.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Registro con fecha, estado de ánimo (escala o emojis) y nota de texto opcional.</li>
+        <li>El array completo se guarda en <code>localStorage</code> mediante un <code>watch</code> con <code>{ deep: true }</code>. No guardas a mano dentro de cada función.</li>
+        <li>En <code>onMounted</code> se cargan los registros previos. Si no hay nada guardado, la app arranca vacía sin lanzar error.</li>
+        <li>Los registros se muestran agrupados o listados del más reciente al más antiguo.</li>
+        <li>Un resumen calculado: promedio de ánimo de la semana y cuál fue el día mejor y el peor.</li>
+        <li>Botón de borrar un registro y botón de borrar todo con confirmación.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>Al refrescar el navegador no se pierde ningún dato.</span></li>
+        <li><input type="checkbox"><span>Con <code>localStorage</code> vacío o con contenido corrupto, la app no queda en pantalla blanca. Hay manejo de error.</span></li>
+        <li><input type="checkbox"><span>La persistencia ocurre en un solo lugar (el <code>watch</code>), no repartida por cinco funciones.</span></li>
+        <li><input type="checkbox"><span>El resumen semanal es <code>computed</code> y se actualiza al agregar o borrar registros.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Hábitos</b>El <em>Check-it</em> del README del módulo.</div>
+        <div class="variante"><b>Entrenamiento</b>Bitácora de rutinas con peso levantado.</div>
+        <div class="variante"><b>Gastos</b>Registro diario de gastos por categoría.</div>
+        <div class="variante"><b>Sueño</b>Horas dormidas y calidad percibida.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> es la primera app tuya que sobrevive a un refresh, y eso ya se siente como un producto de verdad. Pero lo que realmente distingue esta pieza es el manejo de datos corruptos: casi nadie valida lo que saca de <code>localStorage</code>, y quien revisa tu código lo nota altiro. Es la diferencia entre «funciona en mi máquina» y «funciona».</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Valido lo que leo de <code>localStorage</code> antes de confiar en ello, porque el usuario puede haberlo editado o puede venir de una versión anterior de la app con otra estructura.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> agrega exportar e importar el diario como archivo <code>.json</code>. Descargar es fácil; importar te obliga a validar que el archivo tenga la forma correcta antes de confiar en él.
+      </div>
+    </div>
+  </article>
+
+  <!-- ================================================================
+       NIVEL 2
+       ================================================================ -->
+
+  <!-- APP 06 -->
+  <article class="app n2" id="app6">
+    <div class="app-cabecera">
+      <div class="numero">06</div>
+      <div>
+        <h2>Galería con Filtros</h2>
+        <p>Nivel 2 · Props y componentes de presentación · ~1 sesión</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">defineProps</span><span class="chip">props tipadas</span><span class="chip">componentes hijos</span>
+        <span class="chip">computed de filtrado</span><span class="chip">CSS Grid</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Un catálogo de tarjetas que se filtra por categoría y por texto. Toda la información sale de un array local (todavía sin API). El objetivo real no es el filtro: es que <strong>extraigas la tarjeta a su propio componente</strong> y que ese componente no sepa nada del resto de la app. Recibe datos por props, los pinta, y punto. Un componente que sabe demasiado es un componente que no se puede reutilizar.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Un archivo de datos aparte (un <code>.js</code> que exporta el array) con mínimo doce elementos y al menos tres categorías.</li>
+        <li>Un componente <code>TarjetaItem.vue</code> que recibe el objeto por props y no accede a ninguna variable del padre.</li>
+        <li>Props declaradas con tipo, obligatoriedad y valor por defecto donde corresponda.</li>
+        <li>Filtro por categoría (botones o select) y buscador por texto, que funcionan combinados.</li>
+        <li>Un contador de resultados: «mostrando 4 de 12».</li>
+        <li>Estado vacío cuando la combinación de filtros no arroja nada, con botón para limpiar filtros.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>El componente hijo no muta lo que recibe por props. Si lo intentas, Vue te avisa por consola: la consola debe estar limpia.</span></li>
+        <li><input type="checkbox"><span>Los dos filtros se aplican al mismo tiempo, no uno anulando al otro.</span></li>
+        <li><input type="checkbox"><span>El array original nunca se modifica; el filtrado es un <code>computed</code> derivado.</span></li>
+        <li><input type="checkbox"><span>La grilla se adapta a móvil sin scroll horizontal.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Recetario</b>Recetas por tipo de comida y dificultad.</div>
+        <div class="variante"><b>Vivero</b>Plantas por luz requerida y tamaño.</div>
+        <div class="variante"><b>Vinilos</b>Discos por género y década.</div>
+        <div class="variante"><b>Inmobiliaria</b>Propiedades por comuna y rango de precio.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> componentes reutilizables con props declaradas y tipadas. Es la primera app tuya que se lee como código de equipo y no como código de una persona sola trabajando de noche. Cuando alguien abre tu repositorio y ve un <code>TarjetaItem.vue</code> que no depende de nada externo, entiende que sabes trabajar donde otro va a tocar tu código.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «El componente de tarjeta no sabe nada del resto de la aplicación: recibe datos por props y los pinta. Por eso lo puedo usar en cualquier vista sin arrastrar dependencias.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> agrega ordenamiento (por nombre, por precio, ascendente y descendente) manteniendo los filtros activos. Y hazlo sin ensuciar el <code>computed</code> del filtro: encadena dos.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 07 -->
+  <article class="app n2" id="app7">
+    <div class="app-cabecera">
+      <div class="numero">07</div>
+      <div>
+        <h2>Tablero Kanban</h2>
+        <p>Nivel 2 · Emits y comunicación hijo → padre · ~1–2 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">defineEmits</span><span class="chip">props + emits</span><span class="chip">estructuras anidadas</span>
+        <span class="chip">v-for anidado</span><span class="chip">flujo unidireccional</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Tres columnas —por hacer, en progreso, listo— con tarjetas que se mueven entre ellas. Aquí se cierra el círculo de la comunicación entre componentes: los datos <strong>bajan por props</strong> y los eventos <strong>suben por emits</strong>. La columna no mueve la tarjeta: la columna avisa que quieren moverla, y el padre —el único dueño del estado— decide. Ese es el flujo unidireccional, y es la razón por la que Vue escala.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Un componente <code>ColumnaTablero.vue</code> que recibe el título y su lista de tarjetas.</li>
+        <li>Un componente <code>TarjetaTarea.vue</code> con el detalle de la tarea.</li>
+        <li>Botones para mover una tarjeta a la columna siguiente o anterior. El movimiento se emite, no se ejecuta en el hijo.</li>
+        <li>El estado completo del tablero vive únicamente en el componente padre.</li>
+        <li>Formulario para crear tareas con título, descripción corta y prioridad.</li>
+        <li>Cada columna muestra cuántas tarjetas contiene, y la de «en progreso» avisa visualmente si supera un límite (por ejemplo tres).</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>Ningún componente hijo modifica directamente el array del padre.</span></li>
+        <li><input type="checkbox"><span>Los eventos están declarados con <code>defineEmits</code> y tienen nombres en <code>kebab-case</code> que describen un hecho, no una orden.</span></li>
+        <li><input type="checkbox"><span>Una tarjeta en la primera columna no ofrece «mover atrás»; una en la última no ofrece «mover adelante».</span></li>
+        <li><input type="checkbox"><span>Cada columna tiene su estado vacío propio.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Cocina</b>Comandas: pedida, preparando, servida.</div>
+        <div class="variante"><b>Taller</b>Vehículos: recibido, en reparación, entregado.</div>
+        <div class="variante"><b>Postulaciones</b>Trabajos: postulado, entrevista, respuesta.</div>
+        <div class="variante"><b>Clínica</b>Pacientes: en espera, en box, dado de alta.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> flujo de datos unidireccional. Que un componente hijo <em>avise</em> en vez de <em>mutar</em> es exactamente el principio que se pide en cualquier equipo de Vue o de React, y es el error que más se le corrige a un junior en su primera revisión de código. Si tu Kanban lo respeta, te ahorraste esa corrección antes de que te la hicieran. Además, un tablero es visualmente vistoso: entra bien por los ojos en un portafolio.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «El estado del tablero vive solo en el padre. Los hijos emiten intenciones y el padre decide si se cumplen. Así hay un único lugar donde el estado puede quedar mal.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> implementa arrastrar y soltar con los eventos nativos de HTML5 (<code>dragstart</code>, <code>drop</code>). Ojo: el estado sigue siendo del padre, el <em>drop</em> también emite.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 08 -->
+  <article class="app n2" id="app8">
+    <div class="app-cabecera">
+      <div class="numero">08</div>
+      <div>
+        <h2>Quiz de Preguntas</h2>
+        <p>Nivel 2 · Slots, emits con payload y máquina de estados · ~1–2 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">slots</span><span class="chip">emit con payload</span><span class="chip">v-if / v-show</span>
+        <span class="chip">transiciones</span><span class="chip">estados de la app</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Un cuestionario que avanza pregunta por pregunta y al final muestra el puntaje. Lo interesante no es contar respuestas correctas: es que la app tiene <strong>tres estados de pantalla</strong> —inicio, jugando y resultado— y esos estados no se manejan con cinco banderas booleanas sueltas. Se manejan con una sola variable de estado. Si terminas con <code>mostrandoInicio</code>, <code>jugando</code> y <code>terminado</code> al mismo tiempo, tienes ocho combinaciones posibles y solo tres válidas. Ahí nacen los bugs.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Mínimo ocho preguntas en un archivo de datos separado, cada una con alternativas y respuesta correcta.</li>
+        <li>Un componente <code>PreguntaQuiz.vue</code> que recibe la pregunta y emite la alternativa elegida con su payload.</li>
+        <li>Una sola variable controla la pantalla activa: <code>pantalla = ref('inicio')</code> y sus tres valores posibles.</li>
+        <li>Indicador de progreso: «pregunta 3 de 8» más barra visual.</li>
+        <li>Al responder se muestra feedback inmediato (correcta o incorrecta) antes de pasar a la siguiente.</li>
+        <li>Pantalla final con puntaje, porcentaje de acierto, mensaje según desempeño y botón de reintentar que reinicia todo.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>No existen banderas booleanas múltiples para controlar la pantalla; hay una sola variable de estado.</span></li>
+        <li><input type="checkbox"><span>Reintentar deja la app exactamente como al inicio: puntaje en cero, primera pregunta, sin respuestas marcadas.</span></li>
+        <li><input type="checkbox"><span>El componente de pregunta no sabe cuál es la respuesta correcta hasta que el padre se lo informa, o bien no decide el puntaje él mismo.</span></li>
+        <li><input type="checkbox"><span>Usas al menos un <code>slot</code> para inyectar contenido desde el padre (por ejemplo, el encabezado de la pregunta).</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Cultura general</b>Trivia clásica por categorías.</div>
+        <div class="variante"><b>Test técnico</b>Preguntas de JavaScript y Vue para repasar.</div>
+        <div class="variante"><b>Personalidad</b>Sin respuesta correcta: perfiles según puntaje.</div>
+        <div class="variante"><b>Seguridad laboral</b>Evaluación de protocolos con puntaje mínimo de aprobación.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> que sabes modelar estados. Reemplazar cinco booleanos sueltos por una sola variable de estado es una señal de madurez que un revisor detecta al primer vistazo, sin necesidad de leer la lógica completa. Y es un quiz: se prueba en diez segundos, lo que lo hace una pieza perfecta para que alguien la abra desde el celular y la juegue entera.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Con banderas booleanas tenía ocho combinaciones posibles y solo tres eran válidas. Lo reduje a una variable con tres valores y desaparecieron los estados imposibles.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> agrega un temporizador por pregunta. Si se acaba el tiempo, se marca como incorrecta y avanza sola. Vas a necesitar limpiar el temporizador al desmontar: eso es la app 9.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 09 -->
+  <article class="app n2" id="app9">
+    <div class="app-cabecera">
+      <div class="numero">09</div>
+      <div>
+        <h2>Pomodoro</h2>
+        <p>Nivel 2 · Ciclo de vida y efectos secundarios · ~1–2 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">onMounted</span><span class="chip">onUnmounted</span><span class="chip">setInterval</span>
+        <span class="chip">limpieza de efectos</span><span class="chip">watch con flush</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Veinticinco minutos de trabajo, cinco de descanso, y después de cuatro ciclos un descanso largo. El temporizador se puede pausar, reanudar y reiniciar. Esta app existe por una sola razón: <strong>los efectos secundarios hay que limpiarlos</strong>. Un <code>setInterval</code> que queda vivo después de desmontar el componente es una fuga de memoria, y si además el usuario le da a «iniciar» tres veces vas a tener tres intervalos corriendo sobre la misma variable. Es un bug que se ve raro y se depura peor.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Temporizador con cuenta regresiva mostrada en formato <code>mm:ss</code>.</li>
+        <li>Botones iniciar, pausar y reiniciar, con el estado correcto habilitado en cada momento.</li>
+        <li>El intervalo se crea al iniciar y se destruye al pausar. Presionar «iniciar» dos veces no crea dos intervalos.</li>
+        <li><code>onUnmounted</code> limpia cualquier intervalo pendiente.</li>
+        <li>Ciclo automático trabajo → descanso corto → trabajo → … → descanso largo cada cuatro pomodoros, con contador visible.</li>
+        <li>Duraciones configurables desde la interfaz, y aviso al terminar cada bloque (sonido o notificación visual).</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>Presionar «iniciar» varias veces seguidas no acelera la cuenta regresiva.</span></li>
+        <li><input type="checkbox"><span>Al navegar fuera del componente y volver, no quedan temporizadores fantasma corriendo.</span></li>
+        <li><input type="checkbox"><span>El formato <code>mm:ss</code> se resuelve con un <code>computed</code>, no manipulando el DOM.</span></li>
+        <li><input type="checkbox"><span>El cambio de bloque (trabajo ↔ descanso) es automático y el contador de ciclos es correcto.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Gimnasio</b>Cronómetro de circuito HIIT por estaciones.</div>
+        <div class="variante"><b>Cocina</b>Varios temporizadores simultáneos por olla.</div>
+        <div class="variante"><b>Debate</b>Control de tiempo por participante.</div>
+        <div class="variante"><b>Meditación</b>Sesión guiada con campanas por intervalo.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> que entiendes el ciclo de vida completo de un componente, no solo el momento en que nace. La fuga de memoria por un <code>setInterval</code> sin limpiar es un clásico absoluto de código junior, y no se ve al usar la app: se ve al leer el código. Quien revisa tu <code>onUnmounted</code> y encuentra la limpieza ahí, sabe que trabajaste esto en serio.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Todo efecto que creo lo destruyo. El intervalo se limpia al pausar y al desmontar el componente; si no, la aplicación va acumulando temporizadores que siguen corriendo sobre datos que ya no existen.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> haz que el título de la pestaña del navegador muestre el tiempo restante. Cuando el usuario cambia de pestaña, el pomodoro sigue corriendo y él lo ve igual.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 10 -->
+  <article class="app n2" id="app10">
+    <div class="app-cabecera">
+      <div class="numero">10</div>
+      <div>
+        <h2>Formulario Multi-paso</h2>
+        <p>Nivel 2 · v-model en componentes propios y validación · ~2 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">update:modelValue</span><span class="chip">defineModel</span><span class="chip">provide / inject</span>
+        <span class="chip">validación por paso</span><span class="chip">componente controlado</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Un formulario largo repartido en tres o cuatro pasos, con validación antes de avanzar y un resumen final antes de enviar. Aquí construyes tus <strong>propios componentes de input</strong> que funcionan con <code>v-model</code> desde afuera, igual que un <code>&lt;input&gt;</code> nativo. Cuando entiendes que <code>v-model</code> es simplemente una prop <code>modelValue</code> más un evento <code>update:modelValue</code>, dejas de tenerle miedo a los formularios. Y esta es, sin adornos, la app que más se parece a lo que te van a pedir en tu primer trabajo.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Mínimo tres pasos con campos distintos: datos personales, datos de contacto o dirección, y preferencias.</li>
+        <li>Un componente <code>CampoTexto.vue</code> reutilizable que soporte <code>v-model</code>, etiqueta, texto de ayuda y mensaje de error.</li>
+        <li>No se avanza al paso siguiente si el paso actual tiene errores. Los errores se muestran junto al campo.</li>
+        <li>Se puede retroceder sin perder lo ya escrito.</li>
+        <li>Indicador de progreso con los pasos y cuál está activo, completado o pendiente.</li>
+        <li>Paso final de resumen: muestra todo lo ingresado y permite volver a editar cualquier sección.</li>
+        <li>Al enviar, se simula el envío con un retardo y se muestra un estado de éxito.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>El componente de campo se usa mínimo cuatro veces y en ninguna se repite lógica de validación copiada.</span></li>
+        <li><input type="checkbox"><span>Un campo con error muestra su mensaje específico, no un genérico «revisa el formulario».</span></li>
+        <li><input type="checkbox"><span>Volver atrás y volver adelante conserva todos los datos.</span></li>
+        <li><input type="checkbox"><span>Al menos una validación es real: correo con formato válido, RUT con dígito verificador o teléfono con largo correcto.</span></li>
+        <li><input type="checkbox"><span>El botón de envío se deshabilita mientras el envío está en curso.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Postulación</b>Inscripción a un bootcamp o beca.</div>
+        <div class="variante"><b>Checkout</b>Compra en tres pasos con envío y pago.</div>
+        <div class="variante"><b>Ficha médica</b>Anamnesis por secciones.</div>
+        <div class="variante"><b>Reserva</b>Arriendo de cabaña con fechas y huéspedes.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> esta es la app más «empleable» del Nivel 2, sin discusión. Los formularios complejos son el pan de cada día del trabajo front-end real: checkouts, postulaciones, fichas, onboarding. Construir tus propios componentes de campo compatibles con <code>v-model</code> demuestra que entendiste el mecanismo por dentro y que puedes crear un sistema de formularios para un equipo, no solo llenar uno.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Construí campos propios compatibles con <code>v-model</code> implementando <code>modelValue</code> y <code>update:modelValue</code>. La validación queda en un solo lugar en vez de repetirse en cada pantalla.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> guarda el borrador en <code>localStorage</code> en cada cambio y, si el usuario vuelve, ofrécele retomar donde quedó. Es una funcionalidad de producto real, no un ejercicio de juguete.
+      </div>
+    </div>
+  </article>
+
+  <!-- ================================================================
+       NIVEL 3
+       ================================================================ -->
+
+  <div class="nota alerta" style="margin-top:3rem;">
+    <strong>Antes de entrar al Nivel 3.</strong> A partir de aquí tu aplicación deja de ser autosuficiente: depende de un servidor que puede tardar, fallar o devolver algo inesperado. Toda app de este nivel debe manejar <strong>tres estados obligatorios</strong>: cargando, error y vacío. Una app que solo contempla el camino feliz está incompleta, aunque «funcione» en tu máquina.
+  </div>
+
+  <!-- APP 11 -->
+  <article class="app n3" id="app11">
+    <div class="app-cabecera">
+      <div class="numero">11</div>
+      <div>
+        <h2>Buscador Pokédex</h2>
+        <p>Nivel 3 · Primera petición HTTP · ~1–2 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">fetch / axios</span><span class="chip">async / await</span><span class="chip">try / catch / finally</span>
+        <span class="chip">estado loading</span><span class="chip">estado error</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Buscas un Pokémon por nombre y la app trae su ficha desde una API pública. Es tu primera petición real y por eso el enunciado es deliberadamente simple: el aprendizaje no está en la interfaz, está en <strong>los tres estados que rodean a toda petición</strong>. Antes de la respuesta hay una espera. Después de la respuesta puede haber un error. Y puede haber una respuesta correcta que no contiene nada. Programar solo el caso exitoso es la marca más clara de un desarrollador junior.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Campo de búsqueda que dispara la consulta con Enter o con botón, contra <code>https://pokeapi.co/api/v2/pokemon/{nombre}</code>.</li>
+        <li>Ficha con imagen, nombre, número, tipos, altura, peso y estadísticas base.</li>
+        <li>Indicador de carga visible mientras la petición está en curso.</li>
+        <li>Manejo de error con mensaje humano: «No encontramos ese Pokémon, revisa el nombre», nunca «Error 404».</li>
+        <li>El botón de buscar se deshabilita durante la carga para evitar peticiones duplicadas.</li>
+        <li>Historial de las últimas búsquedas exitosas; al hacer clic en una se vuelve a cargar.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>Existen tres variables de estado claras: datos, cargando y error. Nunca hay dos verdaderas al mismo tiempo.</span></li>
+        <li><input type="checkbox"><span>El bloque <code>finally</code> apaga el estado de carga, tanto si la petición salió bien como si falló.</span></li>
+        <li><input type="checkbox"><span>Buscar algo inexistente muestra el error y <em>limpia</em> el resultado anterior, no lo deja pegado en pantalla.</span></li>
+        <li><input type="checkbox"><span>La consola del navegador no muestra promesas rechazadas sin capturar.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Países</b>REST Countries: bandera, capital, moneda.</div>
+        <div class="variante"><b>Cócteles</b>TheCocktailDB con ingredientes.</div>
+        <div class="variante"><b>Espacio</b>API abierta de NASA con la foto del día.</div>
+        <div class="variante"><b>Libros</b>Open Library por autor o título.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> tu primera integración con un sistema externo, que es donde empieza a haber trabajo de verdad. Pero ojo con lo que se mira acá: no impresiona que traigas datos, eso lo hace cualquiera con tres líneas. Impresiona que hayas contemplado la carga, el error y el vacío. Un revisor va a escribir «asdfgh» en tu buscador solo para ver qué pasa. Que no pase nada feo es la prueba.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Toda petición tiene tres estados posibles y los tres están resueltos en pantalla. Nunca dejo al usuario mirando algo que no le explica qué está ocurriendo.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> agrega botones «anterior» y «siguiente» que naveguen por número de Pokédex, y un botón «aleatorio». Vas a tener que sacar la lógica de la petición fuera del manejador del formulario.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 12 -->
+  <article class="app n3" id="app12">
+    <div class="app-cabecera">
+      <div class="numero">12</div>
+      <div>
+        <h2>Cartelera de Cine</h2>
+        <p>Nivel 3 · Axios, búsqueda en vivo y paginación · ~2 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">axios</span><span class="chip">watch con debounce</span><span class="chip">paginación</span>
+        <span class="chip">variables de entorno</span><span class="chip">skeleton loaders</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Un buscador de películas que consulta mientras escribes. Y ahí está la trampa: si lanzas una petición por cada tecla, en «matrix» hiciste seis peticiones y la respuesta de la tercera puede llegar después de la sexta y pisar el resultado correcto. La solución se llama <strong>debounce</strong>, y es el momento en que descubres que el problema de las apps con datos no es traerlos, es controlar <em>cuándo</em> los traes. Además guardas tu API key fuera del código, porque un repositorio público con credenciales es un problema real.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Instancia de Axios configurada aparte con la URL base y la key leída desde <code>.env</code> (<code>VITE_API_KEY</code>). El <code>.env</code> va en el <code>.gitignore</code>, con un <code>.env.example</code> versionado.</li>
+        <li>Búsqueda que se dispara sola al escribir, con retardo mínimo de 400 ms desde la última tecla.</li>
+        <li>No se consulta con menos de tres caracteres.</li>
+        <li>Grilla de tarjetas con póster, título y año; si la película no tiene póster, se muestra una imagen de reemplazo.</li>
+        <li>Paginación: botón «cargar más» o navegación por páginas usando el total que devuelve la API.</li>
+        <li>Vista de detalle al hacer clic: sinopsis, director, reparto y puntuación, en un modal o panel lateral.</li>
+        <li>Esqueletos de carga (bloques grises) en vez de un spinner solitario.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>Escribir «matrix» rápido genera una sola petición, no seis. Verifícalo en la pestaña Red del navegador.</span></li>
+        <li><input type="checkbox"><span>La API key no aparece en ningún archivo versionado.</span></li>
+        <li><input type="checkbox"><span>Búsqueda sin resultados muestra mensaje amable, tal como pide el reto del README del módulo.</span></li>
+        <li><input type="checkbox"><span>Cargar más páginas agrega resultados sin perder los anteriores ni duplicarlos.</span></li>
+        <li><input type="checkbox"><span>Las imágenes rotas no descuadran la grilla.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Música</b>Buscador de artistas y álbumes.</div>
+        <div class="variante"><b>Videojuegos</b>RAWG con filtros por plataforma.</div>
+        <div class="variante"><b>Empleos</b>Ofertas laborales con filtro por región.</div>
+        <div class="variante"><b>Ferias</b>Catálogo de productos con búsqueda por proveedor.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> que piensas en el costo de lo que pides y en la seguridad de lo que guardas. El debounce demuestra criterio de rendimiento; el <code>.env</code> fuera del repositorio demuestra que entiendes por qué una API key expuesta es un problema y no un detalle. Además es una app visualmente lucida: pósters, grilla, búsqueda en vivo. Entra por los ojos y aguanta la revisión técnica.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Sin debounce hacía una petición por tecla y las respuestas llegaban desordenadas, pisando el resultado correcto. Lo resolví con retardo y con <code>AbortController</code> para cancelar la petición anterior.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> cancela la petición anterior cuando llega una nueva, usando <code>AbortController</code>. El debounce reduce el problema; la cancelación lo elimina.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 13 -->
+  <article class="app n3" id="app13">
+    <div class="app-cabecera">
+      <div class="numero">13</div>
+      <div>
+        <h2>Panel del Clima</h2>
+        <p>Nivel 3 · Composables: extraer y reutilizar lógica · ~2 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">composables</span><span class="chip">useFetch propio</span><span class="chip">Promise.all</span>
+        <span class="chip">geolocalización</span><span class="chip">separación de responsabilidades</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Un panel que muestra el clima de varias ciudades a la vez. Para entonces ya escribiste tres veces el mismo bloque de «cargando, error, datos» y te está empezando a molestar. Perfecto: esa molestia es la señal. Un <strong>composable</strong> es una función que empieza con <code>use</code> y encapsula lógica reactiva reutilizable. Es lo mismo que hace un componente con la interfaz, pero con el comportamiento. Cuando escribas tu propio <code>useFetch</code> y lo uses en tres lugares distintos, vas a entender de verdad la Composition API.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Un composable <code>useFetch.js</code> (o <code>useApi.js</code>) que reciba una URL y devuelva <code>{ datos, cargando, error, ejecutar }</code>.</li>
+        <li>Ningún componente contiene <code>try/catch</code> de peticiones; toda esa lógica está en el composable.</li>
+        <li>Panel con varias ciudades cargadas en paralelo con <code>Promise.all</code>, no una tras otra.</li>
+        <li>Agregar y quitar ciudades del panel, con la lista persistida en <code>localStorage</code>.</li>
+        <li>Un segundo composable propio: por ejemplo <code>useLocalStorage</code> o <code>useGeolocalizacion</code> para detectar la ciudad del usuario.</li>
+        <li>Pronóstico extendido de la ciudad seleccionada, con cambio visual entre día y noche.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>El composable se usa en al menos dos lugares distintos sin copiar código.</span></li>
+        <li><input type="checkbox"><span>El composable devuelve <code>ref</code> y la reactividad no se pierde al desestructurar el retorno.</span></li>
+        <li><input type="checkbox"><span>Si una ciudad falla, las demás igual se muestran. Un error no tumba el panel completo.</span></li>
+        <li><input type="checkbox"><span>Los componentes quedan cortos: principalmente plantilla y llamadas al composable.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Cripto</b>Panel de precios de varias monedas.</div>
+        <div class="variante"><b>Divisas</b>Dólar, euro, UF y UTM del día (mindicador.cl).</div>
+        <div class="variante"><b>Sismos</b>Últimos temblores en Chile con magnitud.</div>
+        <div class="variante"><b>Transporte</b>Tiempos de llegada de varios paraderos.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> esta es la evidencia más clara de que entendiste la Composition API de verdad, y no solamente su sintaxis. Cualquiera escribe <code>ref()</code> porque lo vio en un video. Muy pocos extraen lógica reactiva a un composable propio y lo reutilizan. Cuando un revisor abre tu carpeta <code>composables/</code> y encuentra un <code>useFetch</code> limpio, cambia de inmediato la vara con la que te está midiendo.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Escribí mi propio <code>useFetch</code> porque estaba repitiendo el mismo bloque de carga y error en tres componentes. Los componentes quedaron con plantilla y poco más, y la lógica ahora se puede testear por separado.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> agrega caché en el composable: si la misma URL se pidió hace menos de cinco minutos, devuelve lo guardado en vez de volver a consultar. Menos peticiones, misma información.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 14 -->
+  <article class="app n3" id="app14">
+    <div class="app-cabecera">
+      <div class="numero">14</div>
+      <div>
+        <h2>Blog con Rutas</h2>
+        <p>Nivel 3 · Vue Router en serio · ~2 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">vue-router@4</span><span class="chip">rutas dinámicas</span><span class="chip">router-link</span>
+        <span class="chip">useRoute / useRouter</span><span class="chip">404 y rutas anidadas</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Un blog con listado, detalle de artículo por URL propia, filtro por categoría y página de contacto. La diferencia con todo lo anterior: <strong>la URL pasa a ser parte del estado de la aplicación</strong>. Si el usuario copia el enlace de un artículo y lo abre en otro navegador, tiene que ver ese artículo. Si recarga en <code>/blog/mi-articulo</code>, tiene que funcionar. Y si escribe una ruta que no existe, tiene que ver un 404 tuyo, no una pantalla en blanco.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Mínimo cinco rutas: inicio, listado, detalle con parámetro, una página estática y un 404 comodín.</li>
+        <li>La ruta de detalle usa un parámetro (<code>/blog/:slug</code>) y lee el dato con <code>useRoute()</code>.</li>
+        <li>Barra de navegación con <code>&lt;router-link&gt;</code> y estilo distinto para el enlace activo.</li>
+        <li>Los filtros de categoría se reflejan en la <em>query string</em> (<code>/blog?categoria=vue</code>) y sobreviven a una recarga.</li>
+        <li>Al menos una ruta anidada: por ejemplo comentarios dentro del detalle del artículo.</li>
+        <li>Todas las vistas se cargan con importación diferida (<code>() =&gt; import(...)</code>), salvo la de inicio.</li>
+        <li>Navegación programática: después de enviar el formulario de contacto, la app redirige sola.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>Recargar el navegador estando en una ruta de detalle muestra el contenido correcto.</span></li>
+        <li><input type="checkbox"><span>Una URL inexistente muestra tu página 404 con enlace de vuelta al inicio.</span></li>
+        <li><input type="checkbox"><span>Al navegar entre dos artículos distintos, la vista se actualiza. Este es el bug clásico del componente que no se vuelve a montar: resuélvelo.</span></li>
+        <li><input type="checkbox"><span>En la pestaña Red se ve que los <em>chunks</em> de las vistas se descargan por separado al navegar.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Recetario</b>Recetas con paso a paso en ruta anidada.</div>
+        <div class="variante"><b>Wiki</b>Documentación interna por secciones.</div>
+        <div class="variante"><b>Portafolio</b>Proyectos con caso de estudio por proyecto.</div>
+        <div class="variante"><b>Noticias</b>Portal por secciones y notas.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> que sabes construir un sitio, no una pantalla. La mayoría de los portafolios junior están llenos de demos de una sola vista; una aplicación con rutas reales, 404 propio y carga diferida se ve inmediatamente distinta. Y hay un detalle que juega a tu favor: quien la revisa va a navegar, va a copiar un enlace y lo va a abrir en otra pestaña. Si eso funciona, ya ganaste.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Los filtros viven en la <em>query string</em>, así que cualquier vista se puede compartir por enlace y sobrevive a una recarga. La URL es parte del estado de la aplicación, no un adorno.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> agrega migas de pan (<em>breadcrumbs</em>) generadas automáticamente desde la definición de rutas usando el campo <code>meta</code>. Un solo componente que sirva para todas las rutas.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 15 -->
+  <article class="app n3" id="app15">
+    <div class="app-cabecera">
+      <div class="numero">15</div>
+      <div>
+        <h2>CRUD con Login JWT</h2>
+        <p>Nivel 3 · Sesión, interceptores y rutas protegidas · ~2–3 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">JWT</span><span class="chip">interceptores axios</span><span class="chip">navigation guards</span>
+        <span class="chip">CRUD completo</span><span class="chip">manejo de 401</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Una aplicación de administración con login: inicias sesión, recibes un token, y ese token viaja en cada petición siguiente. Solo con sesión activa puedes ver y modificar los datos. Aquí se juntan tres cosas que hasta ahora estaban sueltas —peticiones, rutas y estado— y aparece el primer concepto de arquitectura real: el <strong>interceptor</strong>. En vez de acordarte de poner el token en las veinte llamadas de tu app, lo pones en un solo lugar. Y cuando el servidor responde 401, un solo lugar decide cerrar la sesión y mandar al login.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Pantalla de login que envía credenciales y recibe un token. Usa el backend educativo del módulo, <code>reqres.in</code>, <code>dummyjson.com/auth</code> o el que el profesor indique.</li>
+        <li>El token se guarda de forma centralizada y sobrevive a la recarga de la página.</li>
+        <li>Interceptor de petición que adjunta el encabezado <code>Authorization: Bearer &lt;token&gt;</code> automáticamente.</li>
+        <li>Interceptor de respuesta que ante un 401 limpia la sesión y redirige al login.</li>
+        <li>Guard de navegación: las rutas privadas no se abren sin sesión y recuerdan a dónde quería ir el usuario para llevarlo ahí tras iniciar sesión.</li>
+        <li>CRUD completo sobre una entidad: listar, crear, editar y eliminar, con confirmación antes de eliminar.</li>
+        <li>La interfaz refleja el resultado de cada operación con una notificación de éxito o error.</li>
+        <li>Botón de cerrar sesión que limpia todo y devuelve al login.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>Ningún componente arma el encabezado <code>Authorization</code> a mano.</span></li>
+        <li><input type="checkbox"><span>Escribir la URL de una ruta privada sin sesión redirige al login.</span></li>
+        <li><input type="checkbox"><span>Recargar la página con sesión activa mantiene al usuario dentro.</span></li>
+        <li><input type="checkbox"><span>Borrar el token a mano desde las herramientas del navegador y hacer una acción provoca la expulsión al login sin que la app se rompa.</span></li>
+        <li><input type="checkbox"><span>Las cuatro operaciones del CRUD funcionan y la lista se actualiza tras cada una.</span></li>
+      </ul>
+
+      <div class="nota freno">
+        <strong>Un límite honesto.</strong> El token en <code>localStorage</code> es lo que vas a hacer aquí y es lo que hace medio internet, pero no es lo más seguro que existe: es vulnerable a XSS. Anótalo en tu README como limitación conocida. Un desarrollador que sabe dónde están los límites de su solución vale más que uno que cree que no los tiene.
+      </div>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>RRHH</b>Gestión de colaboradores y cargos.</div>
+        <div class="variante"><b>Veterinaria</b>Fichas de pacientes y controles.</div>
+        <div class="variante"><b>Bodega</b>Productos con stock y movimientos.</div>
+        <div class="variante"><b>Escuela</b>Alumnos, cursos y notas.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> esta es, con diferencia, la aplicación con más peso en un portafolio junior. Autenticación, rutas protegidas, interceptores y CRUD completo es —literalmente— la descripción de la mitad de los trabajos front-end que se ofrecen. Si tienes que elegir una sola app para poner primera en tu portafolio y todavía no llegaste al Nivel 4, es esta. Deja credenciales de prueba visibles en el README para que quien la revise pueda entrar sin escribirte.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «El token se adjunta en un interceptor y no en cada llamada, así que agregar un endpoint nuevo no implica acordarse de nada. Y un 401 cierra la sesión desde un solo lugar, sin importar desde qué pantalla ocurrió.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> agrega roles. Un usuario administrador ve los botones de eliminar; uno normal no los ve <em>y</em> el guard le bloquea la ruta de edición aunque la escriba a mano.
+      </div>
+    </div>
+  </article>
+
+  <!-- ================================================================
+       NIVEL 4
+       ================================================================ -->
+
+  <div class="nota" style="margin-top:3rem;">
+    <strong>Antes de entrar al Nivel 4.</strong> Hasta aquí el estado vivía en componentes y se pasaba por props. Eso funciona hasta que tienes cinco niveles de anidación y terminas haciendo <em>prop drilling</em>: pasar un dato por tres componentes que no lo usan solo para que llegue al cuarto. Esa es la señal de que necesitas estado global. No antes. Usar una tienda global para un contador de una sola pantalla no es arquitectura, es sobreingeniería.
+  </div>
+
+  <!-- APP 16 -->
+  <article class="app n4" id="app16">
+    <div class="app-cabecera">
+      <div class="numero">16</div>
+      <div>
+        <h2>Coffee Shop con Vuex</h2>
+        <p>Nivel 4 · Primer estado global · ~2 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">Vuex store</span><span class="chip">state / getters</span><span class="chip">mutations / actions</span>
+        <span class="chip">mapState en setup</span><span class="chip">flujo de datos único</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        El e-commerce de café del README del módulo, pero ahora con una tienda central. El carrito deja de vivir en <code>App.vue</code> y pasa a vivir en la <em>store</em>. La tarjeta de producto despacha una acción, el ícono del carrito en la barra superior lee el total desde un getter, y ninguno de los dos sabe de la existencia del otro. Ese desacople es todo el punto. La regla de oro: <strong>las mutations son síncronas y son las únicas que tocan el estado; las actions hacen el trabajo asíncrono y luego cometen una mutation</strong>.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Store de Vuex con estado para catálogo y carrito.</li>
+        <li>Getters para: cantidad total de ítems, monto total y si el carrito está vacío.</li>
+        <li>Mutations para agregar, quitar y modificar cantidad. Nada de mutar el estado desde un componente.</li>
+        <li>Una action que cargue el catálogo simulando una petición asíncrona con retardo.</li>
+        <li>El contador del carrito en la barra superior lee del store, no recibe props.</li>
+        <li>Reglas de negocio en el store: máximo diez unidades del mismo producto (el reto del README) y control de stock disponible.</li>
+        <li>Vista de carrito con edición de cantidades y vaciado completo.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>Ningún componente modifica <code>state</code> directamente. Todo pasa por <code>commit</code> o <code>dispatch</code>.</span></li>
+        <li><input type="checkbox"><span>Los totales son getters, no cálculos repetidos en cada componente.</span></li>
+        <li><input type="checkbox"><span>El tope de diez unidades se respeta aunque lo intentes desde la tarjeta o desde el carrito: la regla vive en un solo lugar.</span></li>
+        <li><input type="checkbox"><span>Con Vue DevTools puedes ver la secuencia de mutations al agregar productos.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Sushi</b>Pedido con combos y agregados.</div>
+        <div class="variante"><b>Librería</b>Carrito con descuento por cantidad.</div>
+        <div class="variante"><b>Entradas</b>Compra de tickets con selección de asientos.</div>
+        <div class="variante"><b>Farmacia</b>Carrito con productos que exigen receta.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> que sabes usar estado global sin abusar de él, y que sabes dónde poner las reglas de negocio. Un e-commerce es un proyecto que todo el mundo entiende sin explicación —el reclutador no técnico también lo entiende— y al mismo tiempo permite mostrar arquitectura al revisor técnico. Pocas apps sirven para las dos audiencias a la vez; esta sí.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Las reglas de negocio viven en la store, no en la interfaz. Da lo mismo desde qué pantalla agregues un producto: el límite de stock se respeta igual, porque hay un solo lugar donde se decide.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> persiste el carrito en <code>localStorage</code> mediante una suscripción al store (<code>store.subscribe</code>), sin ensuciar ninguna mutation con esa responsabilidad.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 17 -->
+  <article class="app n4" id="app17">
+    <div class="app-cabecera">
+      <div class="numero">17</div>
+      <div>
+        <h2>Pañol Modular</h2>
+        <p>Nivel 4 · Vuex con módulos y carga diferida · ~2–3 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">módulos namespaced</span><span class="chip">registerModule</span><span class="chip">store + router</span>
+        <span class="chip">acciones cruzadas</span><span class="chip">arquitectura por dominio</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Un sistema de préstamo de equipos: hay inventario, hay préstamos, hay usuarios y hay sesión. Cuatro dominios distintos que en una sola tienda plana se transforman en un archivo de seiscientas líneas donde nadie encuentra nada. La respuesta son los <strong>módulos con espacio de nombres</strong>: cada dominio con su estado, sus getters y sus acciones, y una acción de un módulo puede despachar la de otro cuando el negocio lo exige. Prestar un equipo toca inventario <em>y</em> préstamos: esa coordinación es el ejercicio.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Mínimo tres módulos con <code>namespaced: true</code>: por ejemplo <code>inventario</code>, <code>prestamos</code> y <code>sesion</code>.</li>
+        <li>Cada módulo en su propio archivo, con su estado, getters, mutations y actions.</li>
+        <li>Al menos una acción que despache a otro módulo: prestar descuenta del inventario y crea el registro de préstamo, de forma consistente.</li>
+        <li>Un módulo se registra de forma diferida con <code>registerModule</code> solo al entrar a su ruta, y se libera al salir.</li>
+        <li>Vue Router con mínimo cuatro vistas y guards que dependan del módulo de sesión.</li>
+        <li>Reglas de negocio reales: no se presta un equipo sin stock, no se devuelve un préstamo ya cerrado, un usuario no puede tener más de N equipos a la vez.</li>
+        <li>Vista de reportes: qué se presta más, qué está atrasado, quién tiene más equipos.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>Ningún módulo lee el estado de otro directamente sin pasar por getters con su espacio de nombres.</span></li>
+        <li><input type="checkbox"><span>Si la operación de préstamo falla a mitad de camino, el inventario no queda descuadrado.</span></li>
+        <li><input type="checkbox"><span>En la pestaña Red se ve que el <em>chunk</em> del módulo diferido llega solo al entrar a su ruta.</span></li>
+        <li><input type="checkbox"><span>El árbol de la store en DevTools muestra los módulos separados, no un estado plano.</span></li>
+        <li><input type="checkbox"><span>Las reglas de negocio están en el store, no repartidas en los componentes.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Biblioteca</b>Libros, socios y préstamos con multas.</div>
+        <div class="variante"><b>Arriendo</b>Maquinaria por día con disponibilidad.</div>
+        <div class="variante"><b>Laboratorio</b>Reactivos con control de vencimiento.</div>
+        <div class="variante"><b>Flota</b>Vehículos, conductores y asignaciones.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> capacidad de trabajar en un proyecto grande sin que se transforme en un archivo de mil líneas. Esta es la app que responde la pregunta que de verdad le importa a quien contrata: «¿este cabro puede meterse a un sistema que ya existe y no romperlo?». Una store dividida por dominio, con reglas de negocio coordinadas entre módulos, dice que sí.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Separé la store por dominio con espacios de nombres y cargué un módulo bajo demanda al entrar a su ruta. Prestar un equipo coordina dos módulos y, si algo falla, el inventario no queda descuadrado.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> agrega un módulo de notificaciones global (toasts) que cualquier otro módulo pueda despachar tras una operación exitosa o fallida. Un solo lugar, toda la app avisando bien.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 18 -->
+  <article class="app n4" id="app18">
+    <div class="app-cabecera">
+      <div class="numero">18</div>
+      <div>
+        <h2>Gastos en Firestore</h2>
+        <p>Nivel 4 · Backend como servicio y datos en vivo · ~2–3 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">Firebase</span><span class="chip">Firestore CRUD</span><span class="chip">Auth</span>
+        <span class="chip">onSnapshot</span><span class="chip">reglas de seguridad</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Un control de gastos compartido: te registras, agregas gastos, los categorizas y ves un resumen. Los datos ya no están en tu navegador: están en la nube, son tuyos y te siguen a cualquier dispositivo. Firestore agrega algo que ninguna app anterior tenía: <strong>los datos llegan solos</strong>. Con <code>onSnapshot</code> no consultas, te suscribes; cuando algo cambia en el servidor, tu interfaz se entera sin que tú preguntes. Y con eso llega una responsabilidad nueva: cancelar la suscripción al desmontar, igual que el intervalo del pomodoro.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Proyecto de Firebase configurado, con las credenciales en variables de entorno.</li>
+        <li>Registro e inicio de sesión con correo y contraseña usando Firebase Auth.</li>
+        <li>CRUD completo de gastos en Firestore: crear, listar, editar y eliminar.</li>
+        <li>Cada usuario ve <strong>solo sus propios datos</strong>, garantizado tanto en la consulta como en las reglas de seguridad de Firestore.</li>
+        <li>Escucha en tiempo real con <code>onSnapshot</code>, cancelada correctamente en <code>onUnmounted</code>.</li>
+        <li>Resumen por categoría y por mes, con al menos una visualización (barras hechas con CSS bastan).</li>
+        <li>Filtros por rango de fechas y por categoría.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>Con dos cuentas distintas, ninguna ve los gastos de la otra.</span></li>
+        <li><input type="checkbox"><span>Las reglas de Firestore no están en modo de prueba abierto. Están escritas y explicadas en el README.</span></li>
+        <li><input type="checkbox"><span>Abrir la app en dos pestañas y crear un gasto en una lo hace aparecer en la otra sin recargar.</span></li>
+        <li><input type="checkbox"><span>Al navegar fuera de la vista, la suscripción se cancela: no quedan escuchas acumuladas.</span></li>
+        <li><input type="checkbox"><span>Las credenciales de Firebase no están escritas dentro del código versionado.</span></li>
+      </ul>
+
+      <h3>Hazla tuya — variantes de dominio</h3>
+      <div class="variantes">
+        <div class="variante"><b>Food truck</b>Pedidos en vivo por turno.</div>
+        <div class="variante"><b>Notas</b>Bloc colaborativo entre usuarios.</div>
+        <div class="variante"><b>Asistencia</b>Registro de entrada y salida por equipo.</div>
+        <div class="variante"><b>Torneo</b>Marcador deportivo actualizado en vivo.</div>
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> una aplicación completa de punta a punta, con backend, cuentas de usuario y datos que persisten de verdad. Es la pieza que puedes mostrarle a cualquiera —técnico o no— y que se entiende sola. Y hay un detalle que separa a los que entendieron de los que copiaron un tutorial: las reglas de seguridad de Firestore. Un proyecto con Firebase en modo prueba abierto le grita al revisor que no dimensionaste el riesgo.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Los datos se aíslan por usuario tanto en la consulta como en las reglas de Firestore, porque filtrar solo en el cliente no es seguridad: cualquiera puede consultar la base directamente.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> agrega gastos compartidos: un gasto puede tener varios participantes y la app calcula quién le debe a quién. Vas a tener que pensar el modelo de datos antes de escribir código, y ahí está el aprendizaje.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 19 -->
+  <article class="app n4" id="app19">
+    <div class="app-cabecera">
+      <div class="numero">19</div>
+      <div>
+        <h2>App bajo Test</h2>
+        <p>Nivel 4 · Vitest, Testing Library y dobles de prueba · ~2–3 sesiones</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">Vitest</span><span class="chip">Vue Test Utils</span><span class="chip">mocks y spies</span>
+        <span class="chip">vi.mock de axios</span><span class="chip">cobertura</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Esta app no se construye desde cero: <strong>tomas una de las anteriores y la pones bajo test</strong>. Toma la 16 o la 17, que tienen lógica de negocio de verdad. Y vas a descubrir algo incómodo: si el componente hace todo —pide datos, calcula y pinta— es casi imposible de testear. Un código difícil de testear casi siempre es un código mal separado. El test no es un trámite al final: es un espejo que te muestra si tu arquitectura estaba bien. Por eso esta app va después de las de arquitectura y no antes.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Vitest configurado con Vue Test Utils, corriendo con <code>npm run test</code>.</li>
+        <li>Tests unitarios de la lógica pura: getters de la store, funciones de cálculo, validadores. Mínimo ocho casos.</li>
+        <li>Tests de componente: montar el componente, simular un clic o un input, y verificar lo que se renderiza y lo que se emite.</li>
+        <li>Uso de dobles de prueba: <code>vi.mock</code> para el módulo de peticiones y <code>vi.spyOn</code> para verificar que una acción fue llamada con los argumentos correctos.</li>
+        <li>Al menos un test de caso de error: la petición falla y el componente muestra el mensaje de error.</li>
+        <li>Al menos un test de caso borde: lista vacía, división por cero, campo obligatorio en blanco.</li>
+        <li>Reporte de cobertura generado y comentado en el README: qué está cubierto y qué decidiste no cubrir, con su razón.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>Los tests corren sin conexión a internet: ninguna prueba llama a una API real.</span></li>
+        <li><input type="checkbox"><span>Los tests son independientes: el orden en que corren no cambia el resultado.</span></li>
+        <li><input type="checkbox"><span>Cada test verifica <em>comportamiento observable</em> (lo que ve o recibe el usuario), no detalles internos de implementación.</span></li>
+        <li><input type="checkbox"><span>Los nombres de los tests describen el comportamiento esperado, no el nombre de la función.</span></li>
+        <li><input type="checkbox"><span>Al menos un test falla si rompes la lógica a propósito. Compruébalo: un test que nunca falla no sirve para nada.</span></li>
+      </ul>
+
+      <div class="nota">
+        <strong>Prueba de fuego.</strong> Cuando tengas la suite verde, rompe algo a propósito: cambia un <code>&gt;=</code> por un <code>&gt;</code> en una regla de negocio. Si la suite sigue verde, tus tests no están probando lo que crees.
+      </div>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> esta es la app que más te diferencia del resto de los postulantes, y no es cerca. La enorme mayoría de los portafolios junior no tiene ni un solo test. Ninguno. Llegar con una suite verde, dobles de prueba bien usados y una sección en el README explicando qué cubriste y qué decidiste no cubrir te saca del montón de inmediato, porque dice algo que no se puede fingir: que trabajas pensando en quien va a mantener tu código después.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Testeo comportamiento observable, no implementación. Si refactorizo por dentro, los tests siguen pasando; si rompo una regla de negocio, fallan. Lo comprobé rompiéndola a propósito.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto del día:</b> escribe primero el test de una funcionalidad nueva, míralo fallar, y recién ahí escríbela hasta que pase. Eso es TDD, y es incómodo las primeras cinco veces.
+      </div>
+    </div>
+  </article>
+
+  <!-- APP 20 -->
+  <article class="app n4" id="app20">
+    <div class="app-cabecera">
+      <div class="numero">20</div>
+      <div>
+        <h2>Portafolio Integrador</h2>
+        <p>Nivel 4 · Cypress E2E, build y despliegue · ~3 sesiones · entrega final</p>
+      </div>
+    </div>
+    <div class="app-cuerpo">
+      <h3>Qué vas a aplicar</h3>
+      <div class="chips">
+        <span class="chip">Cypress E2E</span><span class="chip">Vue Router</span><span class="chip">code splitting</span>
+        <span class="chip">build de producción</span><span class="chip">Vercel / Netlify</span><span class="chip">README profesional</span>
+      </div>
+
+      <h3>La idea</h3>
+      <div class="idea">
+        Una sola aplicación que reúne tus mejores trabajos del módulo bajo un mismo techo, con navegación entre ellos, una portada que hable de ti y un enlace público que puedas mandar por WhatsApp a quien te pregunte qué sabes hacer. Y por encima de todo eso, <strong>pruebas de extremo a extremo</strong>: Cypress abre un navegador de verdad, hace clic donde hace clic un humano y verifica que el flujo completo funciona. Es la única prueba que responde a la pregunta que importa: ¿esto sirve para el usuario? Que compile no es que funcione. Que funcione en tu máquina no es que funcione.
+      </div>
+
+      <h3>Requisitos mínimos</h3>
+      <ol>
+        <li>Proyecto único con Vue Router integrando mínimo cuatro de las aplicaciones anteriores como vistas.</li>
+        <li>Portada con tu presentación, tu stack, tus enlaces a GitHub y LinkedIn, y acceso a cada proyecto.</li>
+        <li>Cada proyecto integrado con su propia página: qué resuelve, qué usaste, qué aprendiste.</li>
+        <li>Todas las vistas con importación diferida y una identidad visual propia y consistente.</li>
+        <li>Cypress configurado con mínimo tres pruebas E2E de flujos completos: por ejemplo navegar entre proyectos, agregar al carrito y verificar el total, e iniciar sesión y ver contenido protegido.</li>
+        <li>Al menos una prueba E2E que verifique un camino de error, no solo el camino feliz.</li>
+        <li><code>npm run build</code> sin advertencias graves, y despliegue en Vercel, Netlify o GitHub Pages conectado a tu repositorio.</li>
+        <li>README raíz con capturas, enlace al sitio en vivo, instrucciones de instalación y una sección de decisiones técnicas.</li>
+        <li>La aplicación desplegada funciona en móvil.</li>
+      </ol>
+
+      <h3>Criterios de aceptación</h3>
+      <ul class="criterios">
+        <li><input type="checkbox"><span>El enlace público abre y funciona desde un teléfono, en una red distinta a la tuya.</span></li>
+        <li><input type="checkbox"><span>Recargar el navegador en una ruta interna no da 404 del servidor. Si lo da, configuraste mal las redirecciones del hosting: arréglalo.</span></li>
+        <li><input type="checkbox"><span>Las tres pruebas de Cypress pasan contra la aplicación construida, no solo en modo desarrollo.</span></li>
+        <li><input type="checkbox"><span>No hay claves ni credenciales en el repositorio.</span></li>
+        <li><input type="checkbox"><span>La consola del navegador está limpia de errores en producción.</span></li>
+        <li><input type="checkbox"><span>El README lo entiende alguien que nunca vio tu proyecto y puede levantarlo siguiendo solo esas instrucciones.</span></li>
+      </ul>
+
+      <h3>Qué demuestra en tu portafolio</h3>
+      <div class="portafolio">
+        <p><b>La señal que envía:</b> esta no demuestra una habilidad: <em>es</em> el portafolio. Es el único enlace que necesitas mandar. Y demuestra lo más difícil de demostrar en un currículum: que sabes terminar. Que tomas veinte problemas, los resuelves, los pruebas, los documentas y los dejas andando en internet donde cualquiera puede abrirlos. Con pruebas E2E y un flujo de integración continua encima, entras derechamente en un terreno donde muchos perfiles con experiencia no están.</p>
+        <p class="pitch"><b>Cómo lo cuentas:</b> «Las pruebas de extremo a extremo recorren los flujos críticos en un navegador real y corren en cada <em>push</em>. Si uno se rompe, el despliegue no sale. Prefiero enterarme yo antes que el usuario.»</p>
+      </div>
+
+      <div class="reto">
+        <b>Reto final:</b> conecta un flujo de integración continua en GitHub Actions que corra los tests de Vitest y Cypress en cada <em>push</em>, y que bloquee el despliegue si algo falla. Ese día dejas de ser alguien que escribe código y pasas a ser alguien que entrega software.
+      </div>
+    </div>
+  </article>
+
+  <!-- ============================================================ -->
+  <section class="panel n4" id="portafolio">
+    <h2>Cómo se arma el portafolio con estas 20 aplicaciones</h2>
+    <p>Tener veinte repositorios sueltos en GitHub no es un portafolio: es un desorden con buenas intenciones. Un portafolio es una <strong>selección ordenada</strong> que cuenta una historia de progresión. Esta es la forma de armarlo.</p>
+
+    <h3>1. Ordena por lo que demuestran, no por cuándo las hiciste</h3>
+    <p>Quien te revisa mira las tres primeras y decide si sigue. Por eso las tres primeras tienen que ser tus tres <strong>mejores</strong>, no las más recientes.</p>
+    <ul>
+      <li><strong>Piezas destacadas (arriba, con capturas grandes):</strong> las apps 15, 17, 18 y 20. Autenticación, arquitectura modular, backend real y el integrador con tests.</li>
+      <li><strong>Piezas de apoyo (en grilla, más compactas):</strong> las apps 10, 12, 13, 14, 16 y 19. Muestran amplitud: formularios, consumo de APIs, composables, rutas, estado global y testing.</li>
+      <li><strong>Fundamentos (agrupados en una sola sección):</strong> las apps 1 a 9. No van una por una con foto grande; van juntas bajo un título como «Fundamentos de reactividad y componentes» con enlaces. Están, se pueden revisar, pero no compiten por la atención.</li>
+    </ul>
+
+    <div class="nota">
+      <strong>Por qué agrupar las primeras.</strong> No es que valgan menos: te enseñaron lo que sostiene todo lo demás. Es que un portafolio se lee de arriba hacia abajo y con poco tiempo. Si lo primero que aparece es un contador, quien revisa se forma una idea de tu nivel antes de llegar a la app con autenticación. El orden no cambia lo que sabes, pero sí cambia lo que se percibe. Eso es estrategia, no vanidad.
+    </div>
+
+    <h3>2. Cada pieza necesita una frase, no un párrafo</h3>
+    <p>Junto a cada proyecto va una línea que diga <em>qué problema resuelve</em> y <em>qué demuestra técnicamente</em>. El bloque «Qué demuestra en tu portafolio» de cada ficha te lo entrega casi listo; adáptalo a tu voz, no lo copies tal cual.</p>
+    <p>Ejemplo: «Sistema de préstamo de equipos con Vuex modular y control de stock. Cuatro dominios separados por espacios de nombres y carga diferida de módulos por ruta.» Dos frases. Se entiende todo.</p>
+
+    <h3>3. Prepara tu relato para la entrevista</h3>
+    <p>Te van a preguntar por uno de estos proyectos. Es seguro. Y la pregunta casi nunca es «¿cómo lo hiciste?», sino alguna de estas tres:</p>
+    <ul>
+      <li><strong>«¿Qué fue lo más difícil?»</strong> — Ten una respuesta real por cada pieza destacada. El bucle infinito del conversor. El descuadre del inventario. Los intervalos acumulados del pomodoro. Los problemas concretos que resolviste valen más que cualquier lista de tecnologías.</li>
+      <li><strong>«¿Por qué lo hiciste así?»</strong> — Aquí se cobra la sección «Decisiones técnicas» del README. Si la escribiste cuando terminaste, la respuesta ya está pensada.</li>
+      <li><strong>«¿Qué harías distinto hoy?»</strong> — La pregunta trampa favorita. Responder «nada, quedó perfecto» te descarta. Reconocer una limitación —el token en <code>localStorage</code> y su exposición a XSS, por ejemplo— demuestra criterio, y eso es justamente lo que están midiendo.</li>
+    </ul>
+
+    <h3>4. Checklist antes de compartir el enlace</h3>
+    <ul class="criterios">
+      <li><input type="checkbox"><span>Las tres primeras piezas son del Nivel 3 o 4, no del Nivel 1.</span></li>
+      <li><input type="checkbox"><span>Todos los enlaces vivos abren y funcionan. Pruébalos desde el celular con datos móviles, no desde tu wifi.</span></li>
+      <li><input type="checkbox"><span>Todos los repositorios están públicos y tienen descripción y enlace al sitio.</span></li>
+      <li><input type="checkbox"><span>Cada README parte con una captura de pantalla.</span></li>
+      <li><input type="checkbox"><span>Las apps con login traen credenciales de prueba visibles en el README.</span></li>
+      <li><input type="checkbox"><span>No hay ninguna credencial ni API key versionada en ningún repositorio.</span></li>
+      <li><input type="checkbox"><span>Tu perfil de GitHub tiene foto, biografía de una línea y las piezas destacadas fijadas arriba.</span></li>
+      <li><input type="checkbox"><span>Puedes explicar en voz alta, sin mirar el código, cómo funciona cada pieza destacada.</span></li>
+    </ul>
+
+    <div class="nota alerta">
+      <strong>Un consejo que vale por todo el módulo.</strong> Cinco aplicaciones terminadas, desplegadas y bien documentadas pesan más que veinte a medio hacer. Si el tiempo no alcanza para las veinte, no entregues veinte cascarones: entrega menos, completas. En un portafolio, lo incompleto no suma cero. Resta.
+    </div>
+
+    <div class="nota">
+      <strong>Sobre el ritmo.</strong> Veinte aplicaciones no son veinte clases. El Nivel 1 puede salir a una por sesión; los Niveles 3 y 4 piden dos o tres sesiones cada uno. Y si una app te está costando, no la saltes: la siguiente asume que la resolviste. Aquí no se avanza por calendario, se avanza por comprensión.
+    </div>
+
+    <div class="nota alerta">
+      <strong>Lo último, y es lo que importa.</strong> En seis meses no vas a acordarte de la sintaxis exacta de <code>defineEmits</code>: la vas a buscar, como la buscamos todos. Lo que sí va a quedar es la capacidad de tomar un problema que no sabes resolver y resolverlo igual. Estas veinte aplicaciones son veinte repeticiones de ese ejercicio. El portafolio es la prueba de que las hiciste. Nadie regala un puesto de trabajo por un certificado; se lo dan a quien puede mostrar lo que construyó.
+    </div>
+  </section>
+
+
+</div>
+
+<footer class="pie">
+  <p>Módulo 8 · Desarrollo de Aplicaciones Front End · Vue 3 + Composition API</p>
+  <p style="max-width:60ch;margin:.6rem auto 0;">Veinte aplicaciones construidas, desplegadas y explicadas. Eso es un portafolio. Eso es lo que se muestra.</p>
+  <p style="margin-top:1rem;"><button class="reset-btn" id="reset-progreso">Borrar mi progreso marcado</button></p>
+</footer>
+
+<script>
+(function(){
+  /* ----------------------------------------------------------------
+     BARRA FIJA — se construye desde JS para no ensuciar el HTML
+     ---------------------------------------------------------------- */
+  var apps = Array.prototype.slice.call(document.querySelectorAll('article.app'));
+
+  var barra = document.createElement('div');
+  barra.className = 'barra-fija';
+  barra.innerHTML =
+    '<div class="barra-progreso"><i></i></div>' +
+    '<div class="barra-cuerpo">' +
+      '<span class="barra-marca">Módulo 8</span>' +
+      '<span class="barra-actual">20 apps para tu portafolio</span>' +
+      '<nav class="barra-saltos"></nav>' +
+    '</div>';
+  document.body.insertBefore(barra, document.body.firstChild);
+
+  var progreso = barra.querySelector('.barra-progreso i');
+  var actual   = barra.querySelector('.barra-actual');
+  var saltos   = barra.querySelector('.barra-saltos');
+
+  var niveles = [
+    {id:'app1',  txt:'N1', color:'#42b883'},
+    {id:'app6',  txt:'N2', color:'#3b7dd8'},
+    {id:'app11', txt:'N3', color:'#d98a1f'},
+    {id:'app16', txt:'N4', color:'#8e56b8'},
+    {id:'portafolio', txt:'Portafolio', color:'#8e56b8'}
+  ];
+  niveles.forEach(function(n){
+    var a = document.createElement('a');
+    a.href = '#' + n.id;
+    a.textContent = n.txt;
+    a.dataset.color = n.color;
+    saltos.appendChild(a);
+  });
+  var enlaces = Array.prototype.slice.call(saltos.querySelectorAll('a'));
+
+  function nivelDe(indice){
+    if (indice < 5)  return 0;
+    if (indice < 10) return 1;
+    if (indice < 15) return 2;
+    return 3;
+  }
+
+  function actualizar(){
+    var alto = document.documentElement.scrollHeight - window.innerHeight;
+    var pct  = alto > 0 ? (window.scrollY / alto) * 100 : 0;
+    progreso.style.width = Math.min(100, Math.max(0, pct)) + '%';
+
+    var limite = window.scrollY + 120;
+    var visible = -1;
+    for (var i = 0; i < apps.length; i++){
+      if (apps[i].offsetTop <= limite) visible = i;
+    }
+
+    if (visible >= 0){
+      var titulo = apps[visible].querySelector('h2').textContent;
+      actual.textContent = (visible + 1) + '. ' + titulo;
+      var n = nivelDe(visible);
+      enlaces.forEach(function(a, j){
+        var esActivo = (j === n);
+        a.classList.toggle('activo', esActivo);
+        a.style.setProperty('--acento-pill', a.dataset.color);
+      });
+    } else {
+      actual.textContent = '20 apps para tu portafolio';
+      enlaces.forEach(function(a){ a.classList.remove('activo'); });
+    }
+  }
+
+  window.addEventListener('scroll', actualizar, {passive:true});
+  window.addEventListener('resize', actualizar);
+  actualizar();
+
+  /* ----------------------------------------------------------------
+     PROGRESO DE CRITERIOS — se guarda en localStorage.
+     Sí: la guía usa la misma técnica que enseña la app 5.
+     ---------------------------------------------------------------- */
+  var CLAVE = 'modulo8-progreso-v1';
+  var cajas = Array.prototype.slice.call(document.querySelectorAll('.criterios input[type=checkbox]'));
+
+  cajas.forEach(function(caja, i){ caja.dataset.indice = i; });
+
+  var guardado = {};
+  try { guardado = JSON.parse(localStorage.getItem(CLAVE) || '{}'); }
+  catch (e) { guardado = {}; }
+
+  function pintar(caja){
+    caja.closest('li').classList.toggle('ok', caja.checked);
+  }
+
+  cajas.forEach(function(caja){
+    if (guardado[caja.dataset.indice]) caja.checked = true;
+    pintar(caja);
+    caja.addEventListener('change', function(){
+      guardado[caja.dataset.indice] = caja.checked;
+      try { localStorage.setItem(CLAVE, JSON.stringify(guardado)); } catch (e) {}
+      pintar(caja);
+    });
+  });
+
+  var btnReset = document.getElementById('reset-progreso');
+  if (btnReset){
+    btnReset.addEventListener('click', function(){
+      if (!confirm('¿Borrar todas las marcas de progreso de esta guía?')) return;
+      try { localStorage.removeItem(CLAVE); } catch (e) {}
+      cajas.forEach(function(caja){ caja.checked = false; pintar(caja); });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
